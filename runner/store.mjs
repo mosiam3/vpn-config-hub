@@ -227,13 +227,64 @@ export function buildFeeds(store, now = Date.now()) {
   return { mix, base64: b64encode(mix), dataJson, counts };
 }
 
-/** Write sub/mix.txt, sub/base64.txt, data.json, meta.json into outDir. Returns counts. */
+function categoryKey(status, protocol = null, country = null) {
+  return [
+    status,
+    ...(protocol ? [`protocol-${protocol}`] : []),
+    ...(country ? [`country-${country}`] : []),
+  ].join("-").toLowerCase().replace(/[^a-z0-9-]/g, "");
+}
+
+export function buildCategoryFeeds(configs) {
+  const categories = new Map();
+  const add = (key, matches) => {
+    if (!matches.length) return;
+    const mix = matches.map((config) => labelFor(config)).join("\n");
+    categories.set(key, { mix, base64: b64encode(mix) });
+  };
+  const groups = {
+    healthy: configs,
+    stable: configs.filter((config) => config.status === "stable"),
+    unstable: configs.filter((config) => config.status === "unstable"),
+  };
+
+  for (const [status, group] of Object.entries(groups)) {
+    add(categoryKey(status), group);
+    const protocols = [...new Set(group.map((config) => config.protocol))];
+    const countries = [...new Set(group.map((config) => config.country?.toLowerCase()).filter(Boolean))];
+    for (const protocol of protocols) {
+      const matching = group.filter((config) => config.protocol === protocol);
+      add(categoryKey(status, protocol), matching);
+    }
+    for (const country of countries) {
+      const matching = group.filter((config) => config.country?.toLowerCase() === country);
+      add(categoryKey(status, null, country), matching);
+    }
+    for (const protocol of protocols) {
+      for (const country of countries) {
+        const matching = group.filter((config) =>
+          config.protocol === protocol && config.country?.toLowerCase() === country,
+        );
+        add(categoryKey(status, protocol, country), matching);
+      }
+    }
+  }
+  return categories;
+}
+
+/** Write general and filter-specific feeds plus dashboard data into outDir. */
 export function writePublishDir(store, outDir, now = Date.now()) {
   const { mix, base64, dataJson, counts } = buildFeeds(store, now);
   const subDir = path.join(outDir, "sub");
   mkdirSync(subDir, { recursive: true });
   writeFileSync(path.join(subDir, "mix.txt"), mix + (mix ? "\n" : ""));
   writeFileSync(path.join(subDir, "base64.txt"), base64 + "\n");
+  const categoryDir = path.join(subDir, "category");
+  mkdirSync(categoryDir, { recursive: true });
+  for (const [key, feed] of buildCategoryFeeds(dataJson.configs)) {
+    writeFileSync(path.join(categoryDir, `${key}.txt`), feed.mix + "\n");
+    writeFileSync(path.join(categoryDir, `${key}.base64.txt`), feed.base64 + "\n");
+  }
   writeFileSync(path.join(outDir, "data.json"), JSON.stringify(dataJson));
   writeFileSync(path.join(outDir, "meta.json"), JSON.stringify({ generatedAt: now, counts }, null, 2));
   return counts;

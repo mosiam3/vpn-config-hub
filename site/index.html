@@ -59,6 +59,72 @@
   .empty{color:var(--mut);text-align:center;padding:40px 10px}
   .ltr{direction:ltr;unicode-bidi:isolate}
   #refreshMeta{color:var(--mut);font-size:12px;margin-top:8px}
+  .refresh-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .refresh-row #refreshMeta{margin:0}
+  .toolbar{display:grid;grid-template-columns:minmax(220px,1fr) repeat(3,minmax(160px,auto));align-items:stretch}
+  input[type=search]{min-width:0;width:100%}
+  .dropdown{position:relative;min-width:0}
+  .dropdown-trigger{width:100%;height:100%;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer;text-align:start}
+  .dropdown-trigger>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dropdown-trigger:hover,.dropdown.open .dropdown-trigger{border-color:var(--blu)}
+  .dropdown-trigger svg{width:16px;height:16px;flex:none;color:var(--mut);transition:transform .15s}
+  .dropdown.open .dropdown-trigger svg{transform:rotate(180deg)}
+  .dropdown-menu{position:absolute;z-index:10;top:calc(100% + 6px);inset-inline-start:0;width:max(100%,220px);max-width:min(320px,calc(100vw - 32px));max-height:290px;overflow:auto;background:#111a2e;border:1px solid #33466e;border-radius:12px;padding:6px;box-shadow:0 16px 36px #0008}
+  .dropdown-menu[hidden]{display:none}
+  .dropdown-options{max-height:238px;overflow:auto;overscroll-behavior:contain}
+  .dropdown-option{display:flex;width:100%;align-items:center;gap:9px;padding:9px 10px;background:transparent;color:var(--txt);border:0;border-radius:8px;text-align:start;font:inherit;cursor:pointer}
+  .dropdown-option:hover,.dropdown-option[aria-selected=true]{background:var(--panel2)}
+  .dropdown-option[aria-selected=true]{color:var(--grn);font-weight:700}
+  .dropdown-search{width:100%;margin:0 0 6px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#0b1220;color:var(--txt);font:inherit}
+  .actions{align-items:center}
+  .icon-action{width:42px;height:42px;display:inline-grid;place-items:center;flex:none;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:11px;cursor:pointer}
+  .icon-action svg{width:18px;height:18px}
+  .icon-action:hover{border-color:var(--acc);color:var(--grn)}
+  .icon-action:disabled{opacity:.45;cursor:default}
+  .sub-action{display:inline-flex;align-items:center;gap:9px;max-width:100%;text-decoration:none}
+  .sub-action code{max-width:min(45vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-size:11px;direction:ltr}
+  .sub-action[aria-disabled=true]{opacity:.45;pointer-events:none}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .card{transition:border-color .15s,transform .15s}
+  .card:hover{border-color:#33466e;transform:translateY(-1px)}
+  .meta{row-gap:6px}
+  .iconbtn{width:36px;height:36px;display:inline-grid;place-items:center;flex:none;padding:0}
+  .iconbtn svg{width:17px;height:17px}
+  @media(max-width:760px){
+    .wrap{padding:16px 14px}
+    .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .toolbar input[type=search]{grid-column:1/-1}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .stat{min-width:0;padding:9px 10px}
+    .stat b{font-size:18px}
+    .actions{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px}
+    .sub-action{justify-content:center;min-width:0;padding-inline:10px}
+    .sub-action code{display:none}
+    #hiddifyBtn{grid-column:2/4;text-align:center}
+    .tabs{flex-wrap:nowrap;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+    .tab{white-space:nowrap}
+    .dropdown-menu{position:fixed;inset-inline:14px;top:50%;transform:translateY(-50%);width:auto;max-width:none;max-height:72vh;padding:8px;box-shadow:0 18px 48px #000b}
+    .dropdown-options{max-height:calc(72vh - 56px)}
+    .card{padding:12px}
+    .row{gap:8px}
+    .nm{flex:1 1 45%;min-width:0}
+    .meta{display:grid;grid-template-columns:1fr;gap:7px}
+  }
+  @media(max-width:420px){
+    h1{font-size:20px}
+    .sub{font-size:12px}
+    .actions{grid-template-columns:42px minmax(0,1fr) minmax(0,1fr)}
+    .sub-action{font-size:12px;padding:9px 7px}
+    #hiddifyBtn{grid-column:1/-1}
+    .tabs{margin-inline:-4px}
+    .tab{padding:7px 12px}
+    .row .badge{order:0}
+    .row .lat{order:1}
+    .row .nm{order:2;flex-basis:calc(100% - 12px)}
+    .row .grow{display:none}
+    .row .dots{order:3}
+    .row .iconbtn{order:4;margin-inline-start:auto}
+  }
 </style>
 </head>
 <body>
@@ -71,27 +137,29 @@
     <button class="langbtn" id="langBtn">EN</button>
   </div>
   <div class="stats" id="stats"></div>
-  <div id="refreshMeta"></div>
+  <div class="refresh-row">
+    <span id="refreshMeta"></span>
+    <button class="icon-action" id="refreshData" type="button" title="Refresh data" aria-label="Refresh data">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+    </button>
+  </div>
   <div class="banner" id="demoBanner" data-i18n="demo">حالت نمایشی: data.json پیدا نشد و داده نمونه نشان داده می‌شود. این لینک‌ها واقعی نیستند.</div>
 
   <div class="tabs" id="statusTabs"></div>
   <div class="toolbar">
     <input type="search" id="q" data-i18n-ph="search" placeholder="جستجو در نام، هاست، کشور…">
-    <select id="protocol"></select>
-    <select id="country"></select>
-    <select id="sort">
-      <option value="best" data-i18n="sortBest">بهترین (امتیاز)</option>
-      <option value="latency" data-i18n="sortLatency">کمترین تأخیر ابری</option>
-      <option value="newest" data-i18n="sortNewest">جدیدترین</option>
-      <option value="lastTested" data-i18n="sortLastTested">تازه تست‌شده</option>
-    </select>
+    <div class="dropdown" id="protocolDropdown"></div>
+    <div class="dropdown" id="countryDropdown"></div>
+    <div class="dropdown" id="sortDropdown"></div>
   </div>
   <div class="actions">
-    <button class="btn pri" id="copyShown" data-i18n="copyShown">کپی همهٔ نمایش‌داده‌شده</button>
-    <button class="btn" id="copyHealthy" data-i18n="copyHealthy">کپی همهٔ سالم‌ها</button>
-    <button class="btn" id="copySub" data-i18n="copySub">کپی لینک سابسکریپشن</button>
-    <button class="btn" id="copySubMix" title="Plain-text subscription (non-base64)">mix.txt</button>
-    <button class="btn" id="dlTxt" data-i18n="downloadTxt">دانلود ‎.txt</button>
+    <button class="icon-action" id="copyFiltered" type="button" title="Copy all filtered configs" aria-label="Copy all filtered configs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+    </button>
+    <a class="btn sub-action" id="copySub" href="#" role="button">
+      <span data-i18n="copySub">کپی لینک سابسکریپشن دسته</span>
+      <code id="subscriptionPath"></code>
+    </a>
     <a class="btn" id="hiddifyBtn" style="text-decoration:none" data-i18n="addHiddify">افزودن به Hiddify</a>
   </div>
   <p class="note" data-i18n="cloudNote">تأخیر نمایش‌داده‌شده روی تست ابری (دیتاسنتر خارج از ایران) است: فقط مرده/فیک بودن را مشخص می‌کند و اتصال روی اپراتور شما را تضمین نمی‌کند. برای عدد واقعی اینترنت خودتان، سابسکریپشن را در v2rayN/v2rayNG ایمپورت کنید، «تست تأخیر واقعی» (در v2rayN کلید Ctrl+R) بزنید و بر اساس Delay مرتب کنید.</p>
@@ -123,16 +191,28 @@ const $ = (s) => document.querySelector(s);
 const I18N = {
   fa: { all:"همه", healthy:"سالم‌ها", stable:"پایدار", unstable:"ناپایدار", dead:"مرده", untested:"تست‌نشده",
     protoAll:"همه پروتکل‌ها", countryAll:"همه کشورها", copied:"کپی شد ✓", copiedN:(n)=>`${n} کانفیگ کپی شد ✓`,
-    subCopied:"لینک سابسکریپشن کپی شد ✓", source:"منبع", tested:"آخرین تست ابری", never:"هنوز تست نشده",
+    subCopied:"لینک سابسکریپشن کپی شد ✓", copySub:"کپی سابسکریپشن سالم‌های این دسته", source:"منبع", tested:"آخرین تست ابری", never:"هنوز تست نشده",
     agoMin:(n)=>`${n} دقیقه پیش`, agoHr:(n)=>`${n} ساعت پیش`, agoDay:(n)=>`${n} روز پیش`, agoNow:"همین الان",
+    agoSeconds:(n)=>`${n} ثانیه پیش`, updated:(d)=>`آخرین بروزرسانی فید: ${d}`,
+    refresh:"دریافت آخرین داده", refreshing:"در حال دریافت…", refreshDone:"داده‌ها بروزرسانی شدند",
+    refreshFailed:"دریافت داده‌ها ناموفق بود", refreshWait:"چند ثانیه صبر کنید و دوباره تلاش کنید",
+    noSubscription:"برای این دسته کانفیگ سالمی نیست", copyFiltered:"کپی کانفیگ‌های فیلترشده",
+    searchCountries:"جستجوی کشور…", sortBest:"بهترین (امتیاز)", sortLatency:"کمترین تأخیر ابری",
+    sortNewest:"جدیدترین", sortLastTested:"تازه تست‌شده",
     total:"کل کانفیگ‌ها", healthyStat:"سالم", deadStat:"مرده", untestedStat:"تست‌نشده",
-    updated:(d)=>`آخرین آپدیت فید: ${d}`, cloud:"تست ابری", copyOne:"کپی", view:"مشاهده" },
+    cloud:"تست ابری", copyOne:"کپی", view:"مشاهده" },
   en: { all:"All", healthy:"Healthy", stable:"Stable", unstable:"Unstable", dead:"Dead", untested:"Untested",
     protoAll:"All protocols", countryAll:"All countries", copied:"Copied ✓", copiedN:(n)=>`${n} configs copied ✓`,
-    subCopied:"Subscription URL copied ✓", source:"Source", tested:"Last cloud test", never:"Not tested yet",
+    subCopied:"Subscription URL copied ✓", copySub:"Copy healthy subscription for category", source:"Source", tested:"Last cloud test", never:"Not tested yet",
     agoMin:(n)=>`${n}m ago`, agoHr:(n)=>`${n}h ago`, agoDay:(n)=>`${n}d ago`, agoNow:"just now",
+    agoSeconds:(n)=>`${n}s ago`, updated:(d)=>`Feed refreshed ${d}`,
+    refresh:"Fetch latest data", refreshing:"Refreshing…", refreshDone:"Data refreshed",
+    refreshFailed:"Could not refresh data", refreshWait:"Wait a few seconds before trying again",
+    noSubscription:"No healthy configs in this category", copyFiltered:"Copy filtered configs",
+    searchCountries:"Search countries…", sortBest:"Best score", sortLatency:"Lowest cloud latency",
+    sortNewest:"Newest", sortLastTested:"Recently tested",
     total:"Total configs", healthyStat:"Healthy", deadStat:"Dead", untestedStat:"Untested",
-    updated:(d)=>`Feed updated: ${d}`, cloud:"cloud test", copyOne:"Copy", view:"View" }
+    cloud:"cloud test", copyOne:"Copy", view:"View" }
 };
 
 let lang = localStorage.getItem("hub-lang") || "fa";
@@ -166,7 +246,15 @@ function ago(ts) {
   if (s < 86400) return T("agoHr", Math.floor(s / 3600));
   return T("agoDay", Math.floor(s / 86400));
 }
-function fmtTime(ts) { return ts ? new Date(ts).toLocaleString(lang === "fa" ? "fa-IR" : "en-GB") : "—"; }
+function elapsed(ts) {
+  if (!ts) return t("never");
+  const seconds = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (seconds < 2) return t("agoNow");
+  if (seconds < 60) return T("agoSeconds", seconds);
+  if (seconds < 3600) return T("agoMin", Math.floor(seconds / 60));
+  if (seconds < 86400) return T("agoHr", Math.floor(seconds / 3600));
+  return T("agoDay", Math.floor(seconds / 86400));
+}
 
 function subBase() {
   if (location.protocol.startsWith("http")) {
@@ -174,8 +262,80 @@ function subBase() {
   }
   return "https://raw.githubusercontent.com/YOURNAME/YOURREPO/feeds/";
 }
-const subText = () => subBase() + "sub/mix.txt";
-const subB64 = () => subBase() + "sub/base64.txt";
+function categorySubscriptionUrl() {
+  const bucket = ["stable", "unstable"].includes(state.status)
+    ? state.status
+    : ["healthy", "all"].includes(state.status) ? "healthy" : null;
+  if (!bucket) return null;
+  const matches = ALL.filter((c) =>
+    isHealthy(c) &&
+    (bucket === "healthy" || c.status === bucket) &&
+    (state.protocol === "all" || c.protocol === state.protocol) &&
+    (state.country === "all" || c.country?.toLowerCase() === state.country.toLowerCase()),
+  );
+  if (!matches.length) return null;
+  const key = [
+    bucket,
+    ...(state.protocol === "all" ? [] : [`protocol-${state.protocol}`]),
+    ...(state.country === "all" ? [] : [`country-${state.country.toLowerCase()}`]),
+  ].join("-").replace(/[^a-z0-9-]/g, "");
+  return `${subBase()}sub/category/${key}.base64.txt`;
+}
+
+function flagEmoji(country) {
+  const code = String(country ?? "").toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code)) return "🌐";
+  return String.fromCodePoint(...[...code].map((char) => 127397 + char.charCodeAt(0)));
+}
+
+function renderDropdown(id, { value, options, onChange, searchable = false }) {
+  const root = $(`#${id}`);
+  const selected = options.find((option) => option.value === value) ?? options[0];
+  const menu = [
+    searchable ? `<input class="dropdown-search" type="search" placeholder="${esc(t("searchCountries"))}" aria-label="${esc(t("searchCountries"))}">` : "",
+    `<div class="dropdown-options" role="listbox">${options.map((option) => `
+      <button class="dropdown-option" type="button" role="option" data-value="${esc(option.value)}" aria-selected="${option.value === selected.value}">
+        <span>${option.label}</span>
+      </button>`).join("")}</div>`,
+  ].join("");
+  root.innerHTML = `
+    <button class="dropdown-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+      <span>${selected.label}</span>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg>
+    </button>
+    <div class="dropdown-menu" hidden>${menu}</div>`;
+  const trigger = root.querySelector(".dropdown-trigger");
+  const panel = root.querySelector(".dropdown-menu");
+  trigger.onclick = () => {
+    const open = panel.hidden;
+    document.querySelectorAll(".dropdown-menu").forEach((item) => { item.hidden = true; });
+    document.querySelectorAll(".dropdown").forEach((item) => {
+      item.classList.remove("open");
+      item.querySelector(".dropdown-trigger")?.setAttribute("aria-expanded", "false");
+    });
+    panel.hidden = !open;
+    root.classList.toggle("open", open);
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open && searchable) panel.querySelector(".dropdown-search").focus();
+  };
+  root.querySelectorAll(".dropdown-option").forEach((button) => {
+    button.onclick = () => {
+      panel.hidden = true;
+      root.classList.remove("open");
+      trigger.setAttribute("aria-expanded", "false");
+      onChange(button.dataset.value);
+    };
+  });
+  if (searchable) {
+    const search = panel.querySelector(".dropdown-search");
+    search.oninput = () => {
+      const query = search.value.trim().toLowerCase();
+      panel.querySelectorAll(".dropdown-option").forEach((button) => {
+        button.hidden = !button.textContent.toLowerCase().includes(query);
+      });
+    };
+  }
+}
 
 async function copyText(text, msg) {
   let ok = false;
@@ -233,7 +393,11 @@ function renderStats() {
     [c.dead ?? 0, t("deadStat")], [c.untested ?? 0, t("untestedStat")],
   ];
   $("#stats").innerHTML = items.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
-  $("#refreshMeta").textContent = DATA.generatedAt ? T("updated", fmtTime(DATA.generatedAt)) : "";
+  renderRefreshMeta();
+}
+
+function renderRefreshMeta() {
+  $("#refreshMeta").textContent = T("updated", elapsed(DATA.generatedAt));
 }
 
 function renderTabs() {
@@ -244,10 +408,31 @@ function renderTabs() {
 
 function renderSelects() {
   const protos = [...new Set(ALL.map((c) => c.protocol))].sort();
-  $("#protocol").innerHTML = `<option value="all">${t("protoAll")}</option>` + protos.map((p) => `<option ${state.protocol === p ? "selected" : ""} value="${esc(p)}">${esc(p.toUpperCase())}</option>`).join("");
+  renderDropdown("protocolDropdown", {
+    value: state.protocol,
+    options: [{ value: "all", label: t("protoAll") }, ...protos.map((p) => ({ value: p, label: esc(p.toUpperCase()) }))],
+    onChange: (value) => { state.protocol = value; state.limit = PAGE; render(); },
+  });
   const countries = [...new Set(ALL.map((c) => c.country).filter(Boolean))].sort();
-  $("#country").innerHTML = `<option value="all">${t("countryAll")}</option>` + countries.map((p) => `<option ${state.country === p ? "selected" : ""} value="${esc(p)}">${esc(p)}</option>`).join("");
-  $("#hiddifyBtn").href = "hiddify://import/" + encodeURIComponent(subB64()) + "#VPN%20Config%20Hub";
+  renderDropdown("countryDropdown", {
+    value: state.country,
+    searchable: true,
+    options: [
+      { value: "all", label: t("countryAll") },
+      ...countries.map((country) => ({ value: country, label: `${flagEmoji(country)} ${esc(country)}` })),
+    ],
+    onChange: (value) => { state.country = value; state.limit = PAGE; render(); },
+  });
+  renderDropdown("sortDropdown", {
+    value: state.sort,
+    options: [
+      { value: "best", label: t("sortBest") },
+      { value: "latency", label: t("sortLatency") },
+      { value: "newest", label: t("sortNewest") },
+      { value: "lastTested", label: t("sortLastTested") },
+    ],
+    onChange: (value) => { state.sort = value; render(); },
+  });
 }
 
 function render() {
@@ -264,7 +449,9 @@ function render() {
         <span class="nm">${esc(c.name || c.host)}</span>
         <span class="grow"></span>
         ${dots(c.history)}
-        <button class="iconbtn" data-copy="${c.hash}">${t("copyOne")}</button>
+        <button class="iconbtn" type="button" data-copy="${c.hash}" title="${esc(t("copyOne"))}" aria-label="${esc(t("copyOne"))}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+        </button>
       </div>
       <div class="meta">
         <span class="ltr">${esc(c.protocol.toUpperCase())} · ${esc(c.host)}:${esc(c.port)}${c.country ? " · " + esc(c.country) : ""} · ${esc(c.network)}${c.security && c.security !== "none" ? "/" + esc(c.security) : ""}</span>
@@ -275,7 +462,21 @@ function render() {
     </article>`).join("");
   const byHash = new Map(ALL.map((c) => [c.hash, c]));
   document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => { const c = byHash.get(b.dataset.copy); if (c) copyText(c.link); });
-  $("#footNote").textContent = isDemo ? "" : `${subB64()}`;
+  const subUrl = isDemo ? null : categorySubscriptionUrl();
+  const subAction = $("#copySub");
+  subAction.href = subUrl || "#";
+  subAction.setAttribute("aria-disabled", String(!subUrl));
+  subAction.title = subUrl ? t("copySub") : t("noSubscription");
+  $("#subscriptionPath").textContent = subUrl ? new URL(subUrl).pathname : "";
+  $("#hiddifyBtn").href = "hiddify://import/" + encodeURIComponent(subUrl || `${subBase()}sub/base64.txt`) + "#VPN%20Config%20Hub";
+  const copyButton = $("#copyFiltered");
+  copyButton.title = t("copyFiltered");
+  copyButton.setAttribute("aria-label", t("copyFiltered"));
+  copyButton.disabled = rows.length === 0;
+  const refreshButton = $("#refreshData");
+  refreshButton.title = t("refresh");
+  refreshButton.setAttribute("aria-label", t("refresh"));
+  $("#footNote").textContent = "";
 }
 
 function applyLang() {
@@ -309,23 +510,66 @@ async function load() {
 $("#langBtn").onclick = () => { lang = lang === "fa" ? "en" : "fa"; localStorage.setItem("hub-lang", lang); applyLang(); };
 let qTimer;
 $("#q").addEventListener("input", (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value.trim(); state.limit = PAGE; render(); }, 180); });
-$("#protocol").addEventListener("change", (e) => { state.protocol = e.target.value; state.limit = PAGE; render(); });
-$("#country").addEventListener("change", (e) => { state.country = e.target.value; state.limit = PAGE; render(); });
-$("#sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
 $("#moreBtn").onclick = () => { state.limit += PAGE; render(); };
-$("#copyShown").onclick = () => { const rows = filtered().slice(0, state.limit); copyText(rows.map((c) => c.link).join("\n"), T("copiedN", rows.length)); };
-$("#copyHealthy").onclick = () => { const rows = ALL.filter(isHealthy); copyText(rows.map((c) => c.link).join("\n"), T("copiedN", rows.length)); };
-$("#copySub").onclick = () => copyText(subB64(), t("subCopied"));
-$("#copySubMix").onclick = () => copyText(subText(), t("subCopied"));
-$("#dlTxt").onclick = () => {
-  const rows = filtered().slice(0, state.limit);
-  const blob = new Blob([rows.map((c) => c.link).join("\n") + "\n"], { type: "text/plain" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "vpn-configs.txt"; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+$("#copyFiltered").onclick = () => {
+  const rows = filtered();
+  if (rows.length) copyText(rows.map((c) => c.link).join("\n"), T("copiedN", rows.length));
+};
+$("#copySub").onclick = (event) => {
+  event.preventDefault();
+  const url = categorySubscriptionUrl();
+  if (url) copyText(url, t("subCopied"));
+  else toast(t("noSubscription"));
 };
 
+let lastRefreshRequest = 0;
+$("#refreshData").onclick = async () => {
+  const button = $("#refreshData");
+  const now = Date.now();
+  if (now - lastRefreshRequest < 10_000) {
+    toast(t("refreshWait"));
+    return;
+  }
+  lastRefreshRequest = now;
+  button.disabled = true;
+  button.title = t("refreshing");
+  try {
+    const res = await fetch(`data.json?refresh=${now}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const next = await res.json();
+    if (!Array.isArray(next.configs) || !Array.isArray(next.others)) throw new Error("Invalid feed data");
+    DATA = next;
+    ALL = [...DATA.configs, ...DATA.others];
+    isDemo = false;
+    render();
+    toast(t("refreshDone"));
+  } catch {
+    toast(t("refreshFailed"));
+  } finally {
+    button.disabled = false;
+    button.title = t("refresh");
+  }
+};
+
+document.addEventListener("click", (event) => {
+  if (event.target.closest(".dropdown")) return;
+  document.querySelectorAll(".dropdown").forEach((root) => {
+    root.classList.remove("open");
+    root.querySelector(".dropdown-menu").hidden = true;
+    root.querySelector(".dropdown-trigger").setAttribute("aria-expanded", "false");
+  });
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  document.querySelectorAll(".dropdown").forEach((root) => {
+    root.classList.remove("open");
+    root.querySelector(".dropdown-menu").hidden = true;
+    root.querySelector(".dropdown-trigger").setAttribute("aria-expanded", "false");
+  });
+});
+
 load();
+setInterval(renderRefreshMeta, 1000);
 </script>
 </body>
 </html>

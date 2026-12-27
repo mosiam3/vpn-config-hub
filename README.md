@@ -46,6 +46,11 @@ Users: add the subscription URL once in their client → auto-update forever →
 | `https://YOURNAME.github.io/YOURREPO/sub/base64.txt` | base64 (default for v2rayN/v2rayNG/Hiddify) |
 | `https://YOURNAME.github.io/YOURREPO/sub/mix.txt` | plain links, one per line |
 
+The dashboard also publishes refreshed category feeds under `sub/category/`, filtered by health
+status, protocol, and country (including combinations). The dashboard's category subscription button
+copies the matching base64 feed URL. Its copy icon copies every config matching the current filters,
+not just the currently visible page.
+
 In **v2rayN**: Subscription group → Subscription group settings → Add → paste URL → "Update subscription".
 Then select all → **Test real delay (Ctrl+R)** → sort by Delay — that's latency on *your* ISP.
 In **v2rayNG**: ⋯ → Subscriptions → + → paste URL → enable automatic update → ⋮ → Test real delays.

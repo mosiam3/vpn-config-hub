@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { extractLinks, parseLink, renameLink, b64encode, b64decode } from "../runner/parse.mjs";
 import { buildOutbound } from "../runner/xray-config.mjs";
-import { computeStatus, computeScore, upsertLink, emptyStore, buildFeeds, isConfirmedDead } from "../runner/store.mjs";
+import {
+  computeStatus, computeScore, upsertLink, emptyStore, buildFeeds, buildCategoryFeeds, isConfirmedDead,
+} from "../runner/store.mjs";
 
 const UUID = "11111111-2222-3333-4444-555555555555";
 
@@ -104,6 +106,18 @@ test("confirmed dead configs are excluded from published dashboard data", () => 
   assert.equal(dataJson.others.length, 0);
   assert.equal(counts.confirmedDead, 1);
   assert.equal(counts.total, 0);
+});
+
+test("category feeds reflect healthy protocol and country intersections", () => {
+  const store = emptyStore();
+  const vless = `vless://${UUID}@node.example.org:443?security=tls`;
+  upsertLink(store, vless, { now: 1 });
+  const config = Object.values(store.configs)[0];
+  Object.assign(config, { status: "stable", history: "111", testCount: 3, country: "DE" });
+  const categories = buildCategoryFeeds([config]);
+  assert.ok(categories.has("healthy-protocol-vless-country-de"));
+  assert.ok(categories.has("stable-protocol-vless"));
+  assert.equal(categories.get("healthy-protocol-vless-country-de").mix.includes(vless), true);
 });
 
 test("score prefers proven-fast over flaky-slow", () => {
