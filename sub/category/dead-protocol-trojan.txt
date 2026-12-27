@@ -1,0 +1,3 @@
+trojan://ca71cf46-cebd-42f1-8c1f-42f60dac6246@217.217.222.230:20003?allowInsecure=0&sni=hk.catxstar.com#%C2%B7%20--%20TROJAN%20%F0%9F%87%A9%F0%9F%87%AA%20Germany%20021
+trojan://ca71cf46-cebd-42f1-8c1f-42f60dac6246@217.217.222.230:20003?allowInsecure=1&sni=217.217.222.230&type=tcp#%C2%B7%20--%20TROJAN%20%F0%9F%87%A9%F0%9F%87%AA%20Germany%20044
+trojan://ca71cf46-cebd-42f1-8c1f-42f60dac6246@217.217.222.230:20003?sni=hk.catxstar.com&type=tcp#%C2%B7%20--%20TROJAN%20%F0%9F%87%A9%F0%9F%87%AA%20Germany%20053

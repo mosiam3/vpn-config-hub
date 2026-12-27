@@ -1,0 +1,1 @@
+vless://eb61cd28-3131-412d-9948-68c79f178815@177.3.214.49:443?security=reality&encryption=none&pbk=2LwLDscq3fVaACeFETnFOhK7sg8vt0LMOVWy17mw6VY&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=idjb.pashalloh.org&sid=da4d87fa#%E2%98%86%20846ms%20VLESS%20FI%20%40V2rayNGVPN%20%3E%20%DA%A9%D8%A7%D9%86%D9%81%DB%8C%DA%AF%20%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86
