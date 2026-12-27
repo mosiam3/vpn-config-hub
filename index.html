@@ -57,6 +57,25 @@
   details.help code{background:#0a0f1e;border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--txt);direction:ltr;display:inline-block}
   #toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(50%);background:var(--acc);color:#04150a;font-weight:700;padding:11px 20px;border-radius:999px;display:none;z-index:9}
   .empty{color:var(--mut);text-align:center;padding:40px 10px}
+  .skeleton{position:relative;display:block;overflow:hidden;background:#1b2740;border-radius:7px}
+  .skeleton::after{position:absolute;inset:0;content:"";transform:translateX(-100%);background:linear-gradient(100deg,transparent 20%,#ffffff20 48%,transparent 76%);animation:skeleton-shimmer 1.5s infinite}
+  @keyframes skeleton-shimmer{to{transform:translateX(100%)}}
+  .stat .skeleton{margin-bottom:7px}
+  .skeleton-number{width:62px;height:22px}
+  .skeleton-label{width:76px;height:12px;margin-bottom:0!important}
+  .skeleton-tab{height:32px;width:82px;border-color:transparent;background:#1b2740}
+  .skeleton-trigger{height:42px;width:100%;border-radius:10px}
+  .skeleton-card{min-height:88px;padding:12px 14px}
+  .skeleton-row{display:flex;align-items:center;gap:10px}
+  .skeleton-badge{width:72px;height:22px;border-radius:999px}
+  .skeleton-latency{width:52px;height:18px}
+  .skeleton-name{width:min(38%,240px);height:18px}
+  .skeleton-copy{width:36px;height:36px;margin-inline-start:auto;border-radius:9px}
+  .skeleton-meta{display:flex;gap:10px;margin-top:10px}
+  .skeleton-meta span{width:26%;height:12px}
+  .skeleton-meta span:nth-child(2){width:18%}
+  .skeleton-meta span:nth-child(3){width:14%}
+  @media(prefers-reduced-motion:reduce){.skeleton::after{animation:none;transform:none;background:#ffffff0d}}
   .ltr{direction:ltr;unicode-bidi:isolate}
   #refreshMeta{color:var(--mut);font-size:12px;margin-top:8px}
   .refresh-row{display:flex;align-items:center;gap:10px;margin-top:12px}
@@ -79,6 +98,7 @@
   .actions{align-items:center}
   .icon-action{width:42px;height:42px;display:inline-grid;place-items:center;flex:none;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:11px;cursor:pointer}
   .icon-action svg{width:18px;height:18px}
+  .download-action svg{width:21px;height:21px}
   .icon-action:hover{border-color:var(--acc);color:var(--grn)}
   .icon-action:disabled{opacity:.45;cursor:default}
   .sub-action{display:inline-flex;align-items:center;gap:9px;max-width:100%;text-decoration:none}
@@ -156,9 +176,11 @@
     <button class="icon-action" id="copyFiltered" type="button" title="Copy all filtered configs" aria-label="Copy all filtered configs">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
     </button>
+    <button class="icon-action download-action" id="downloadFiltered" type="button" title="Download filtered configs as TXT" aria-label="Download filtered configs as TXT">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3.75h8l4 4v11.5a1.75 1.75 0 0 1-1.75 1.75h-8.5A1.75 1.75 0 0 1 6 19.25z"/><path d="M14 3.75v4h4M9 11h6M9 14h3"/><path d="M17.5 15.5v5m-2-2 2 2 2-2" stroke-width="2"/></svg>
+    </button>
     <a class="btn sub-action" id="copySub" href="#" role="button">
-      <span data-i18n="copySub">کپی لینک سابسکریپشن دسته</span>
-      <code id="subscriptionPath"></code>
+      <span data-i18n="copySub">کپی لینک ساب</span>
     </a>
     <a class="btn" id="hiddifyBtn" style="text-decoration:none" data-i18n="addHiddify">افزودن به Hiddify</a>
   </div>
@@ -191,24 +213,24 @@ const $ = (s) => document.querySelector(s);
 const I18N = {
   fa: { all:"همه", healthy:"سالم‌ها", stable:"پایدار", unstable:"ناپایدار", dead:"مرده", untested:"تست‌نشده",
     protoAll:"همه پروتکل‌ها", countryAll:"همه کشورها", copied:"کپی شد ✓", copiedN:(n)=>`${n} کانفیگ کپی شد ✓`,
-    subCopied:"لینک سابسکریپشن کپی شد ✓", copySub:"کپی سابسکریپشن سالم‌های این دسته", source:"منبع", tested:"آخرین تست ابری", never:"هنوز تست نشده",
+    subCopied:"لینک سابسکریپشن کپی شد ✓", copySub:"کپی لینک ساب", source:"منبع", tested:"آخرین تست ابری", never:"هنوز تست نشده",
     agoMin:(n)=>`${n} دقیقه پیش`, agoHr:(n)=>`${n} ساعت پیش`, agoDay:(n)=>`${n} روز پیش`, agoNow:"همین الان",
     agoSeconds:(n)=>`${n} ثانیه پیش`, updated:(d)=>`آخرین بروزرسانی فید: ${d}`,
     refresh:"دریافت آخرین داده", refreshing:"در حال دریافت…", refreshDone:"داده‌ها بروزرسانی شدند",
     refreshFailed:"دریافت داده‌ها ناموفق بود", refreshWait:"چند ثانیه صبر کنید و دوباره تلاش کنید",
-    noSubscription:"برای این دسته کانفیگ سالمی نیست", copyFiltered:"کپی کانفیگ‌های فیلترشده",
+    noSubscription:"برای این دسته کانفیگی نیست", copyFiltered:"کپی کانفیگ‌های فیلترشده", downloadFiltered:"دانلود کانفیگ‌های فیلترشده با فرمت TXT",
     searchCountries:"جستجوی کشور…", sortBest:"بهترین (امتیاز)", sortLatency:"کمترین تأخیر ابری",
     sortNewest:"جدیدترین", sortLastTested:"تازه تست‌شده",
     total:"کل کانفیگ‌ها", healthyStat:"سالم", deadStat:"مرده", untestedStat:"تست‌نشده",
     cloud:"تست ابری", copyOne:"کپی", view:"مشاهده" },
   en: { all:"All", healthy:"Healthy", stable:"Stable", unstable:"Unstable", dead:"Dead", untested:"Untested",
     protoAll:"All protocols", countryAll:"All countries", copied:"Copied ✓", copiedN:(n)=>`${n} configs copied ✓`,
-    subCopied:"Subscription URL copied ✓", copySub:"Copy healthy subscription for category", source:"Source", tested:"Last cloud test", never:"Not tested yet",
+    subCopied:"Subscription URL copied ✓", copySub:"Copy subscription link", source:"Source", tested:"Last cloud test", never:"Not tested yet",
     agoMin:(n)=>`${n}m ago`, agoHr:(n)=>`${n}h ago`, agoDay:(n)=>`${n}d ago`, agoNow:"just now",
     agoSeconds:(n)=>`${n}s ago`, updated:(d)=>`Feed refreshed ${d}`,
     refresh:"Fetch latest data", refreshing:"Refreshing…", refreshDone:"Data refreshed",
     refreshFailed:"Could not refresh data", refreshWait:"Wait a few seconds before trying again",
-    noSubscription:"No healthy configs in this category", copyFiltered:"Copy filtered configs",
+    noSubscription:"No configs in this category", copyFiltered:"Copy filtered configs", downloadFiltered:"Download filtered configs as TXT",
     searchCountries:"Search countries…", sortBest:"Best score", sortLatency:"Lowest cloud latency",
     sortNewest:"Newest", sortLastTested:"Recently tested",
     total:"Total configs", healthyStat:"Healthy", deadStat:"Dead", untestedStat:"Untested",
@@ -263,13 +285,9 @@ function subBase() {
   return "https://raw.githubusercontent.com/YOURNAME/YOURREPO/feeds/";
 }
 function categorySubscriptionUrl() {
-  const bucket = ["stable", "unstable"].includes(state.status)
-    ? state.status
-    : ["healthy", "all"].includes(state.status) ? "healthy" : null;
-  if (!bucket) return null;
+  const bucket = state.status;
   const matches = ALL.filter((c) =>
-    isHealthy(c) &&
-    (bucket === "healthy" || c.status === bucket) &&
+    (bucket === "all" || (bucket === "healthy" ? isHealthy(c) : c.status === bucket)) &&
     (state.protocol === "all" || c.protocol === state.protocol) &&
     (state.country === "all" || c.country?.toLowerCase() === state.country.toLowerCase()),
   );
@@ -386,6 +404,13 @@ function dots(history) {
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
 function renderStats() {
+  if (!DATA) {
+    $("#stats").innerHTML = Array.from({ length: 6 }, () => `
+      <div class="stat" aria-hidden="true"><b class="skeleton skeleton-number"></b><span class="skeleton skeleton-label"></span></div>
+    `).join("");
+    $("#refreshMeta").innerHTML = '<span class="skeleton" style="width:190px;height:12px" aria-hidden="true"></span>';
+    return;
+  }
   const c = DATA.counts || {};
   const items = [
     [c.total ?? ALL.length, t("total")], [c.healthy ?? ALL.filter(isHealthy).length, t("healthyStat")],
@@ -397,16 +422,27 @@ function renderStats() {
 }
 
 function renderRefreshMeta() {
+  if (!DATA) return;
   $("#refreshMeta").textContent = T("updated", elapsed(DATA.generatedAt));
 }
 
 function renderTabs() {
+  if (!DATA) {
+    $("#statusTabs").innerHTML = Array.from({ length: 6 }, () => '<span class="tab skeleton-tab skeleton" aria-hidden="true"></span>').join("");
+    return;
+  }
   const tabs = [["healthy", t("healthy")], ["all", t("all")], ["stable", t("stable")], ["unstable", t("unstable")], ["dead", t("dead")], ["untested", t("untested")]];
   $("#statusTabs").innerHTML = tabs.map(([v, l]) => `<button class="tab ${state.status === v ? "on" : ""}" data-v="${v}">${l}</button>`).join("");
   document.querySelectorAll("#statusTabs .tab").forEach((b) => b.onclick = () => { state.status = b.dataset.v; state.limit = PAGE; render(); });
 }
 
 function renderSelects() {
+  if (!DATA) {
+    for (const id of ["protocolDropdown", "countryDropdown", "sortDropdown"]) {
+      $(`#${id}`).innerHTML = '<span class="skeleton skeleton-trigger" aria-hidden="true"></span>';
+    }
+    return;
+  }
   const protos = [...new Set(ALL.map((c) => c.protocol))].sort();
   renderDropdown("protocolDropdown", {
     value: state.protocol,
@@ -437,6 +473,23 @@ function renderSelects() {
 
 function render() {
   renderStats(); renderTabs(); renderSelects();
+  if (!DATA) {
+    $("#list").innerHTML = Array.from({ length: 5 }, () => `
+      <article class="card skeleton-card" aria-hidden="true">
+        <div class="skeleton-row">
+          <span class="skeleton skeleton-badge"></span><span class="skeleton skeleton-latency"></span>
+          <span class="skeleton skeleton-name"></span><span class="skeleton skeleton-copy"></span>
+        </div>
+        <div class="skeleton-meta"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div>
+      </article>
+    `).join("");
+    $("#empty").style.display = "none";
+    $("#moreBtn").style.display = "none";
+    $("#copyFiltered").disabled = true;
+    $("#downloadFiltered").disabled = true;
+    $("#copySub").setAttribute("aria-disabled", "true");
+    return;
+  }
   const rows = filtered();
   const shown = rows.slice(0, state.limit);
   $("#empty").style.display = rows.length ? "none" : "block";
@@ -467,12 +520,15 @@ function render() {
   subAction.href = subUrl || "#";
   subAction.setAttribute("aria-disabled", String(!subUrl));
   subAction.title = subUrl ? t("copySub") : t("noSubscription");
-  $("#subscriptionPath").textContent = subUrl ? new URL(subUrl).pathname : "";
   $("#hiddifyBtn").href = "hiddify://import/" + encodeURIComponent(subUrl || `${subBase()}sub/base64.txt`) + "#VPN%20Config%20Hub";
   const copyButton = $("#copyFiltered");
   copyButton.title = t("copyFiltered");
   copyButton.setAttribute("aria-label", t("copyFiltered"));
   copyButton.disabled = rows.length === 0;
+  const downloadButton = $("#downloadFiltered");
+  downloadButton.title = t("downloadFiltered");
+  downloadButton.setAttribute("aria-label", t("downloadFiltered"));
+  downloadButton.disabled = rows.length === 0;
   const refreshButton = $("#refreshData");
   refreshButton.title = t("refresh");
   refreshButton.setAttribute("aria-label", t("refresh"));
@@ -514,6 +570,17 @@ $("#moreBtn").onclick = () => { state.limit += PAGE; render(); };
 $("#copyFiltered").onclick = () => {
   const rows = filtered();
   if (rows.length) copyText(rows.map((c) => c.link).join("\n"), T("copiedN", rows.length));
+};
+$("#downloadFiltered").onclick = () => {
+  const rows = filtered();
+  if (!rows.length) return;
+  const blob = new Blob([rows.map((c) => c.link).join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `vpn-configs-${state.status}.txt`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 $("#copySub").onclick = (event) => {
   event.preventDefault();
@@ -568,6 +635,7 @@ document.addEventListener("keydown", (event) => {
   });
 });
 
+applyLang();
 load();
 setInterval(renderRefreshMeta, 1000);
 </script>
