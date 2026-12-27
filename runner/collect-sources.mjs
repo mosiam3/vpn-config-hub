@@ -1,8 +1,9 @@
 // Collect config links from public, text-based subscription and config feeds.
-import { b64decode, extractLinks } from "./parse.mjs";
+import { b64decode, extractLinks, parseLink } from "./parse.mjs";
 import { upsertLink } from "./store.mjs";
 
 const MAX_BYTES = 5 * 1024 * 1024;
+const DEFAULT_MAX_LINKS = 1000;
 const LINK_PREFIX = /(?:vless|vmess|trojan|ss):\/\//i;
 const BASE64_TEXT = /^[A-Za-z0-9+/_=\-\s]+$/;
 
@@ -70,9 +71,14 @@ export async function collectSources(store, sources, now = Date.now(), fetchImpl
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const text = await readLimited(response, MAX_BYTES);
+      const maxLinks = Number.isSafeInteger(source.maxLinks) && source.maxLinks > 0
+        ? source.maxLinks
+        : DEFAULT_MAX_LINKS;
       let added = 0;
       let seen = 0;
       for (const link of extractSourceLinks(text)) {
+        if (!parseLink(link)) continue;
+        if (added + seen >= maxLinks) break;
         const result = upsertLink(store, link, { source: name, sourceUrl: url, now });
         if (result === "added") added++;
         else if (result === "seen") seen++;

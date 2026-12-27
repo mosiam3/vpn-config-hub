@@ -150,6 +150,19 @@ test("source collector upserts fetched links and reports source failures", async
   assert.equal(Object.values(store.configs)[0].sourceChannel, "test source");
 });
 
+test("source collector limits valid links per feed", async () => {
+  const { collectSources } = await import("../runner/collect-sources.mjs");
+  const store = emptyStore();
+  const links = [
+    `vless://${UUID}@node.example.org:443?security=tls`,
+    `trojan://pw@node2.example.org:443?security=tls`,
+  ];
+  await collectSources(store, [
+    { url: "https://feed.example.org/configs.txt", maxLinks: 1 },
+  ], 1000, async () => new Response(links.join("\n")));
+  assert.equal(Object.keys(store.configs).length, 1);
+});
+
 test("upsertLink dedupes and tracks seen", () => {
   const store = emptyStore();
   const link = `vless://${UUID}@node.example.org:443?security=tls#A`;

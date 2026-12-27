@@ -1,5 +1,5 @@
 {
-  "$comment": "Public plain-text config feeds. Archive/broken feeds are intentionally excluded; the Xray tester decides whether configs are alive.",
+  "$comment": "Public plain-text config feeds. At most 1000 valid links are imported per feed per run; Archive/broken feeds are intentionally excluded.",
   "urls": [
     {
       "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt",
