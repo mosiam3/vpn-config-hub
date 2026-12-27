@@ -47,9 +47,10 @@ Users: add the subscription URL once in their client → auto-update forever →
 | `https://YOURNAME.github.io/YOURREPO/sub/mix.txt` | plain links, one per line |
 
 The dashboard also publishes refreshed category feeds under `sub/category/`, filtered by status
-(including healthy, dead, and untested), protocol, and country (including combinations). The
-dashboard's subscription button copies the matching base64 feed URL. Its copy and TXT download actions
-include every config matching the current filters, not just the currently visible page.
+(including healthy, dead, and untested), protocol, and country (including combinations). The dashboard
+subscription URL uses prebuilt feeds for status/protocol/country selections, and a dynamic endpoint
+when search, a non-default sort, or the combined “All” view is active. Copy, TXT download, and Hiddify
+use the same current filters, search, and sort and include all matching configs, not just the visible page.
 
 In **v2rayN**: Subscription group → Subscription group settings → Add → paste URL → "Update subscription".
 Then select all → **Test real delay (Ctrl+R)** → sort by Delay — that's latency on *your* ISP.

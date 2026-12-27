@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { extractLinks, parseLink, renameLink, b64encode, b64decode } from "../runner/parse.mjs";
 import { buildOutbound } from "../runner/xray-config.mjs";
+import subscriptionHandler from "../site/api/subscription.js";
 import {
   computeStatus, computeScore, upsertLink, emptyStore, buildFeeds, buildCategoryFeeds, isConfirmedDead, prune, MAX_CONFIGS, writePublishDir,
 } from "../runner/store.mjs";
@@ -140,6 +141,40 @@ test("category feeds include selected statuses and protocol/country intersection
     }
   } finally {
     rmSync(outDir, { recursive: true, force: true });
+  }
+});
+
+test("dynamic subscription applies status, protocol, country, and search filters", async () => {
+  const originalFetch = globalThis.fetch;
+  const expected = [
+    "vless://healthy-de-fast#Frankfurt backup",
+    "vless://healthy-de#Frankfurt",
+  ].join("\n");
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    configs: [
+      { link: "vless://healthy-de#Frankfurt", status: "stable", history: "111", protocol: "vless", country: "DE", name: "Frankfurt", host: "de.example", sourceChannel: "@source", latencyMs: 140 },
+      { link: "vless://healthy-de-fast#Frankfurt backup", status: "stable", history: "111", protocol: "vless", country: "DE", name: "Frankfurt backup", host: "de2.example", latencyMs: 100 },
+      { link: "vless://healthy-nl", status: "stable", history: "111", protocol: "vless", country: "NL", name: "Amsterdam", host: "nl.example" },
+    ],
+    others: [
+      { link: "vless://dead-de", status: "dead", history: "00", protocol: "vless", country: "DE", name: "Frankfurt dead", host: "dead.example" },
+    ],
+  }));
+  const response = {
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    end(body) { this.body = body; },
+  };
+  try {
+    await subscriptionHandler({
+      method: "GET",
+      url: "/api/subscription?status=healthy&protocol=vless&country=de&sort=latency&q=frankfurt",
+    }, response);
+    assert.equal(response.statusCode, 200);
+    assert.equal(Buffer.from(response.body.trim(), "base64").toString(), expected);
+    assert.equal(response.headers["Content-Type"], "text/plain; charset=utf-8");
+  } finally {
+    globalThis.fetch = originalFetch;
   }
 });
 
