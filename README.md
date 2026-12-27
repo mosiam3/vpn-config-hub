@@ -8,7 +8,7 @@ Collects VPN configs (VLESS / VMess / Trojan / Shadowsocks) from Telegram channe
 runners; the subscription and dashboard are served as static files from GitHub.
 
 ```
-GitHub Actions (every 3h, public repo, free standard runners)
+GitHub Actions (every 30m, public repo, free standard runners)
   runner/collect-public.mjs     public channels via t.me/s (no Telegram login)
   runner/collect-sources.mjs    public GitHub/raw subscription sources
   runner/telegram_private.py    optional: private/member channels via a dedicated account (Telethon)
@@ -90,7 +90,7 @@ state is not published.
 - **Schedule stays alive**: every run force-pushes `feeds`, which counts as repo activity, so GitHub's
   60-day scheduled-workflow disable doesn't trigger. If it ever does: Actions tab → enable workflow.
 - **Cron drift**: GitHub may run scheduled jobs minutes late (or occasionally drop one). The next run
-  catches up; freshness target is ~3h, not seconds.
+  catches up; freshness target is ~30m, not seconds.
 - **Update Xray** a few times a year: repo Variable `XRAY_VERSION` (default `v26.12.22`), or bump the
   default in `.github/workflows/*.yml`. CI (`ci.yml`) runs parser tests + a local tunnel smoke test on
   every push so format changes are caught immediately.
@@ -107,4 +107,4 @@ state is not published.
   prove a config works on MCI/Irancell/etc. The user's own client test (Ctrl+R) is the final word.
 - A browser page cannot run Xray — the dashboard's "test" numbers are the cloud ones. Local testing
   lives in v2rayN/v2rayNG/Hiddify where it belongs.
-- Public free configs die often; expect the healthy list to churn. Freshness comes from the 3h cycle.
+- Public free configs die often; expect the healthy list to churn. Freshness comes from the 30m cycle.
