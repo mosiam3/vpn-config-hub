@@ -5,6 +5,7 @@
     { "username": "proxi_vatani", "enabled": true, "note": "Public Telegram configuration channel." },
     { "username": "Gp_config", "enabled": true, "note": "Public Telegram configuration channel." },
     { "username": "configraygan", "enabled": true, "note": "Public Telegram configuration channel." },
-    { "username": "v2rayngvpn", "enabled": true, "note": "Public Telegram configuration channel." }
+    { "username": "v2rayngvpn", "enabled": true, "note": "Public Telegram configuration channel." },
+    { "username": "FreakConfig", "enabled": true, "note": "Public Telegram configuration channel." }
   ]
 }
