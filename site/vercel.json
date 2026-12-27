@@ -1,0 +1,29 @@
+{
+  "rewrites": [
+    { "source": "/data.json", "destination": "https://raw.githubusercontent.com/mosiam3/vpn-config-hub/feeds/data.json" },
+    { "source": "/meta.json", "destination": "https://raw.githubusercontent.com/mosiam3/vpn-config-hub/feeds/meta.json" },
+    { "source": "/sub/:path*", "destination": "https://raw.githubusercontent.com/mosiam3/vpn-config-hub/feeds/sub/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/data.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/meta.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0" }
+      ]
+    },
+    {
+      "source": "/sub/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0" },
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" }
+      ]
+    }
+  ]
+}
