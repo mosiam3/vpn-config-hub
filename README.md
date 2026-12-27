@@ -86,6 +86,7 @@ state is not published.
 
 ## Long-term notes
 
+- **Store capacity**: up to 50,000 unique configs are retained; when over capacity, the lowest-scoring entries are pruned. The per-run Xray testing limit is separate.
 - **Schedule stays alive**: every run force-pushes `feeds`, which counts as repo activity, so GitHub's
   60-day scheduled-workflow disable doesn't trigger. If it ever does: Actions tab → enable workflow.
 - **Cron drift**: GitHub may run scheduled jobs minutes late (or occasionally drop one). The next run

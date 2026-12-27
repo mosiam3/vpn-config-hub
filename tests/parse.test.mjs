@@ -3,7 +3,7 @@ import test from "node:test";
 import { extractLinks, parseLink, renameLink, b64encode, b64decode } from "../runner/parse.mjs";
 import { buildOutbound } from "../runner/xray-config.mjs";
 import {
-  computeStatus, computeScore, upsertLink, emptyStore, buildFeeds, buildCategoryFeeds, isConfirmedDead,
+  computeStatus, computeScore, upsertLink, emptyStore, buildFeeds, buildCategoryFeeds, isConfirmedDead, prune, MAX_CONFIGS,
 } from "../runner/store.mjs";
 
 const UUID = "11111111-2222-3333-4444-555555555555";
@@ -125,6 +125,19 @@ test("score prefers proven-fast over flaky-slow", () => {
   const slow = computeScore("11111", 2500);
   const flaky = computeScore("10101", 200);
   assert.ok(fast > slow && slow > flaky);
+});
+
+test("prune retains up to the configured config-store cap, preferring higher scores", () => {
+  const store = emptyStore();
+  store.configs = Object.fromEntries(Array.from({ length: MAX_CONFIGS + 1 }, (_, score) => [
+    String(score),
+    { hash: String(score), score, firstSeenAt: score, status: "untested", lastSeenAt: 1 },
+  ]));
+
+  assert.equal(prune(store, 2), 1);
+  assert.equal(Object.keys(store.configs).length, MAX_CONFIGS);
+  assert.equal(store.configs["0"], undefined);
+  assert.ok(store.configs[String(MAX_CONFIGS)]);
 });
 
 test("parseMessages extracts t.me/s preview posts", async () => {

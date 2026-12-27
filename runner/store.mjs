@@ -20,6 +20,7 @@ import path from "node:path";
 import { b64encode, parseLink, renameLink } from "./parse.mjs";
 
 export const HISTORY_MAX = 10;
+export const MAX_CONFIGS = 50_000;
 
 export function computeStatus(history) {
   const len = history.length;
@@ -162,11 +163,10 @@ export function prune(store, now = Date.now()) {
       removed++;
     }
   }
-  // Hard cap: if a source floods us, keep the best 20k and drop dead weight first.
-  const MAX = 20_000;
+  // Hard cap: if a source floods us, keep the highest-scoring configs.
   const list = Object.values(store.configs);
-  if (list.length > MAX) {
-    const worst = list.sort((a, b) => a.score - b.score || a.firstSeenAt - b.firstSeenAt).slice(0, list.length - MAX);
+  if (list.length > MAX_CONFIGS) {
+    const worst = list.sort((a, b) => a.score - b.score || a.firstSeenAt - b.firstSeenAt).slice(0, list.length - MAX_CONFIGS);
     for (const c of worst) {
       delete store.configs[c.hash];
       removed++;
