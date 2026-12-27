@@ -48,6 +48,12 @@ export function computeScore(history, latencyMs) {
 
 export const isHealthy = (c) => (c.status === "stable" || c.status === "unstable") && c.history.endsWith("1");
 
+export function isConfirmedDead(c) {
+  if (c.status !== "dead" || (c.testCount ?? 0) < 3 || !c.history) return false;
+  const passes = [...c.history].filter((result) => result === "1").length;
+  return c.history.endsWith("00") || passes / c.history.length < 0.5;
+}
+
 export function emptyStore() {
   return { version: 1, channelsProgress: {}, configs: {} };
 }
@@ -185,11 +191,20 @@ export function labelFor(c, { rename = true } = {}) {
 /** Build publishable feeds from the store. */
 export function buildFeeds(store, now = Date.now()) {
   const all = sortedConfigs(store);
-  const healthy = all.filter(isHealthy);
+  const visible = all.filter((c) => !isConfirmedDead(c));
+  const healthy = visible.filter(isHealthy);
   const mixLines = healthy.map((c) => labelFor(c));
   const mix = mixLines.join("\n");
-  const counts = { total: all.length, stable: 0, unstable: 0, dead: 0, untested: 0, healthy: healthy.length };
-  for (const c of all) counts[c.status] = (counts[c.status] ?? 0) + 1;
+  const counts = {
+    total: visible.length,
+    stable: 0,
+    unstable: 0,
+    dead: 0,
+    untested: 0,
+    healthy: healthy.length,
+    confirmedDead: all.length - visible.length,
+  };
+  for (const c of visible) counts[c.status] = (counts[c.status] ?? 0) + 1;
 
   const dataJson = {
     generatedAt: now,
@@ -202,7 +217,7 @@ export function buildFeeds(store, now = Date.now()) {
       country: c.country, firstSeenAt: c.firstSeenAt, lastSeenAt: c.lastSeenAt, lastTestedAt: c.lastTestedAt, lastOkAt: c.lastOkAt,
     })),
     // Dashboard "All" view also wants the not-yet-healthy rows (slim):
-    others: all.filter((c) => !isHealthy(c)).map((c) => ({
+    others: visible.filter((c) => !isHealthy(c)).map((c) => ({
       hash: c.hash, link: c.link, protocol: c.protocol, name: c.name, host: c.host, port: c.port,
       network: c.network, security: c.security, sourceChannel: c.sourceChannel, sourceUrl: c.sourceUrl,
       status: c.status, latencyMs: c.latencyMs, score: c.score, history: c.history,

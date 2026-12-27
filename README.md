@@ -10,6 +10,7 @@ runners; the subscription and dashboard are served as static files from GitHub.
 ```
 GitHub Actions (every 3h, public repo, free standard runners)
   runner/collect-public.mjs     public channels via t.me/s (no Telegram login)
+  runner/collect-sources.mjs    public GitHub/raw subscription sources
   runner/telegram_private.py    optional: private/member channels via a dedicated account (Telethon)
   runner/tester.mjs + Xray      3 real HTTPS probes per config, median latency, exit country
   runner/pipeline.mjs           dedupe → test → rank (stable/unstable/dead) → prune
@@ -28,8 +29,10 @@ Users: add the subscription URL once in their client → auto-update forever →
    cd vpn-config-hub && git init -b main && git add -A && git commit -m "VPN Config Hub"
    git remote add origin https://github.com/YOURNAME/vpn-config-hub.git && git push -u origin main
    ```
-2. **Add your channels**: edit [`config/channels.json`](config/channels.json) — public channel usernames
-   (without `@`), set `enabled: true`. Commit & push.
+2. Public Telegram channels are listed in [`config/channels.json`](config/channels.json).
+   Public raw feeds are listed in [`config/sources.json`](config/sources.json); both are read by the
+   next scheduled or manually triggered collection run. Neither public source type requires Telegram
+   credentials.
 3. **First run**: GitHub → **Actions → Collect and test configs → Run workflow**. Watch it collect and
    test (test budget is capped at 35 min, job timeout 60 min).
 4. **Turn on the website**: Settings → Pages → Deploy from branch → branch **`feeds`** → `/ (root)`.
@@ -72,7 +75,9 @@ Test = Xray + 3 HTTPS `generate_204` probes through the config; ≥2 must return
 
 Only *healthy* (stable/unstable with last test passed) configs enter the subscription.
 Dead configs are retested at most daily (never-passed: weekly) and pruned after 14 days unseen.
-State lives in `store.json` on the `feeds` branch — no database server anywhere.
+Confirmed-dead entries (at least three tests and repeated failure evidence) are hidden from the public
+dashboard/feed, but retained privately for periodic retesting. State lives in the Actions cache; raw
+state is not published.
 
 ## Long-term notes
 

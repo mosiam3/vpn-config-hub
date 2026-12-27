@@ -1,0 +1,73 @@
+{
+  "$comment": "Public plain-text config feeds. Archive/broken feeds are intentionally excluded; the Xray tester decides whether configs are alive.",
+  "urls": [
+    {
+      "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt",
+      "name": "SoliSpirit/v2ray-configs"
+    },
+    {
+      "url": "https://radarhub.top/v2ray.txt",
+      "name": "nodesradar/nodesradar-en"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Idolvpn/Automate-V2ray-Config-Collector/main/configs/mix_sub.txt",
+      "name": "Idolvpn/Automate-V2ray-Config-Collector"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/miladtahanian/Config-Collector/main/mixed_iran.txt",
+      "name": "miladtahanian/Config-Collector"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/PlanAslii/vira-v2ray-configs/main/all.txt",
+      "name": "PlanAslii/vira-v2ray-configs"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/freeVpnMan/abc-configs-free-vpn-proxy/main/README.md",
+      "name": "freeVpnMan/abc-configs-free-vpn-proxy"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/top100.txt",
+      "name": "hamedcode/port-based-v2ray-configs"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cybersecplayground/V2Hive/main/by-protocol/all_vless.txt",
+      "name": "cybersecplayground/V2Hive"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cybersecplayground/V2Hive/main/by-protocol/all_vmess.txt",
+      "name": "cybersecplayground/V2Hive"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cybersecplayground/V2Hive/main/by-protocol/all_trojan.txt",
+      "name": "cybersecplayground/V2Hive"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cybersecplayground/V2Hive/main/by-protocol/all_ss.txt",
+      "name": "cybersecplayground/V2Hive"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt",
+      "name": "0xRadikal/Free-v2ray-Configs verified"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt",
+      "name": "0xRadikal/Free-v2ray-Configs top100"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/vless.txt",
+      "name": "0xRadikal/Free-v2ray-Configs VLESS"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ehsanzeus/Free-v2ray-Configs-/main/verified/configs.txt",
+      "name": "ehsanzeus/Free-v2ray-Configs- verified"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ehsanzeus/Free-v2ray-Configs-/main/top100.txt",
+      "name": "ehsanzeus/Free-v2ray-Configs- top100"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ehsanzeus/Free-v2ray-Configs-/main/all/configs.txt",
+      "name": "ehsanzeus/Free-v2ray-Configs- all"
+    }
+  ]
+}

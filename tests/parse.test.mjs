@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { extractLinks, parseLink, renameLink, b64encode, b64decode } from "../runner/parse.mjs";
 import { buildOutbound } from "../runner/xray-config.mjs";
-import { computeStatus, computeScore, upsertLink, emptyStore, buildFeeds } from "../runner/store.mjs";
+import { computeStatus, computeScore, upsertLink, emptyStore, buildFeeds, isConfirmedDead } from "../runner/store.mjs";
 
 const UUID = "11111111-2222-3333-4444-555555555555";
 
@@ -90,6 +90,22 @@ test("status rules 2", () => {
   assert.equal(computeStatus("10000"), "dead"); // rate < 0.5
 });
 
+test("confirmed dead configs are excluded from published dashboard data", () => {
+  const dead = { status: "dead", history: "000", testCount: 3 };
+  const inconclusive = { status: "dead", history: "0", testCount: 1 };
+  assert.equal(isConfirmedDead(dead), true);
+  assert.equal(isConfirmedDead(inconclusive), false);
+
+  const store = emptyStore();
+  upsertLink(store, `vless://${UUID}@node.example.org:443?security=tls`, { now: 1 });
+  const config = Object.values(store.configs)[0];
+  Object.assign(config, dead, { link: `vless://${UUID}@node.example.org:443?security=tls` });
+  const { dataJson, counts } = buildFeeds(store, 2);
+  assert.equal(dataJson.others.length, 0);
+  assert.equal(counts.confirmedDead, 1);
+  assert.equal(counts.total, 0);
+});
+
 test("score prefers proven-fast over flaky-slow", () => {
   const fast = computeScore("11111", 120);
   const slow = computeScore("11111", 2500);
@@ -108,6 +124,30 @@ test("parseMessages extracts t.me/s preview posts", async () => {
   assert.equal(msgs[0].id, 42);
   assert.ok(msgs[0].text.includes("vless://"));
   assert.ok(msgs[0].text.includes("second line"));
+});
+
+test("source collector extracts plain and base64-encoded share links", async () => {
+  const { extractSourceLinks } = await import("../runner/collect-sources.mjs");
+  const link = `vless://${UUID}@node.example.org:443?security=tls`;
+  assert.deepEqual(extractSourceLinks(`${link}\n`), [link]);
+  assert.deepEqual(extractSourceLinks(b64encode(link)), [link]);
+  assert.deepEqual(extractSourceLinks("README without links"), []);
+});
+
+test("source collector upserts fetched links and reports source failures", async () => {
+  const { collectSources } = await import("../runner/collect-sources.mjs");
+  const store = emptyStore();
+  const link = `vless://${UUID}@node.example.org:443?security=tls`;
+  const fakeFetch = async (url) => {
+    if (url.endsWith("/missing.txt")) return new Response("not found", { status: 404 });
+    return new Response(link, { status: 200 });
+  };
+  const result = await collectSources(store, [
+    { url: "https://feed.example.org/configs.txt", name: "test source" },
+    { url: "https://feed.example.org/missing.txt", name: "missing source" },
+  ], 1000, fakeFetch);
+  assert.deepEqual(result, { added: 1, seen: 0, sourcesOk: 1, sourcesFailed: 1 });
+  assert.equal(Object.values(store.configs)[0].sourceChannel, "test source");
 });
 
 test("upsertLink dedupes and tracks seen", () => {

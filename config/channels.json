@@ -7,6 +7,11 @@
     { "username": "configraygan", "enabled": true, "note": "Public Telegram configuration channel." },
     { "username": "v2rayngvpn", "enabled": true, "note": "Public Telegram configuration channel." },
     { "username": "FreakConfig", "enabled": true, "note": "Public Telegram configuration channel." },
-    { "username": "Proxymelimon", "enabled": true, "note": "Public Telegram configuration channel." }
+    { "username": "Proxymelimon", "enabled": true, "note": "Public Telegram configuration channel." },
+    { "username": "Surfboardv2ray", "enabled": true, "note": "Public Telegram configuration channel." },
+    { "username": "flyv2ray", "enabled": true, "note": "Public Telegram configuration channel." },
+    { "username": "v2ray_free_conf", "enabled": true, "note": "Public Telegram configuration channel." },
+    { "username": "abc_vpn_configs", "enabled": true, "note": "Public Telegram configuration channel." },
+    { "username": "LetsGetVPN", "enabled": true, "note": "Public Telegram configuration channel." }
   ]
 }

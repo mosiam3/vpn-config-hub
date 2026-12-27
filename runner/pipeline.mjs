@@ -15,12 +15,14 @@ import { mkdir, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { collectPublic } from "./collect-public.mjs";
+import { collectSources } from "./collect-sources.mjs";
 import { extractLinks } from "./parse.mjs";
 import { loadStore, saveStore, upsertLink, selectQueue, applyResult, prune, writePublishDir } from "./store.mjs";
 import { testLink } from "./tester.mjs";
 
 const STATE_DIR = process.env.STATE_DIR ?? "state";
 const CHANNELS_PATH = process.env.CHANNELS_PATH ?? "config/channels.json";
+const SOURCES_PATH = process.env.SOURCES_PATH ?? "config/sources.json";
 const XRAY_BIN = process.env.XRAY_BIN ?? "./xray/xray";
 const LIMIT = Number(process.env.LIMIT ?? 800);
 const CONCURRENCY = Number(process.env.CONCURRENCY ?? 16);
@@ -72,6 +74,15 @@ if (process.env.CHANNELS_CSV) {
 }
 const collectStats = await collectPublic(store, channels, now);
 console.log(`Public collect: +${collectStats.added} new configs from ${collectStats.channelsOk} channels (${collectStats.channelsFailed} failed)`);
+let sources = [];
+try {
+  const raw = JSON.parse(await readFile(SOURCES_PATH, "utf8"));
+  sources = Array.isArray(raw) ? raw : raw.urls ?? [];
+} catch (e) {
+  console.warn(`No readable sources file at ${SOURCES_PATH} (${e.message}) — feed collect skipped`);
+}
+const sourceStats = await collectSources(store, sources, now);
+console.log(`Public feed collect: +${sourceStats.added} new configs from ${sourceStats.sourcesOk} sources (${sourceStats.sourcesFailed} failed)`);
 saveStore(STATE_DIR, store);
 
 // ── 3. Test with Xray ───────────────────────────────────────────────────────
@@ -115,7 +126,9 @@ saveStore(STATE_DIR, store); // ensure store.json sits next to publish/ for the 
 
 console.log(JSON.stringify({
   ok: true,
-  collectedNew: collectStats.added,
+  collectedNew: collectStats.added + sourceStats.added,
+  sourcesOk: sourceStats.sourcesOk,
+  sourcesFailed: sourceStats.sourcesFailed,
   tested, passed, pruned: removed,
   counts,
   publishDir,
