@@ -284,7 +284,7 @@ export function writePublishDir(store, outDir, now = Date.now()) {
   writeFileSync(path.join(subDir, "base64.txt"), base64 + "\n");
   const categoryDir = path.join(subDir, "category");
   mkdirSync(categoryDir, { recursive: true });
-  for (const [key, feed] of buildCategoryFeeds(dataJson.configs)) {
+  for (const [key, feed] of buildCategoryFeeds([...dataJson.configs, ...dataJson.others])) {
     writeFileSync(path.join(categoryDir, `${key}.txt`), feed.mix + "\n");
     writeFileSync(path.join(categoryDir, `${key}.base64.txt`), feed.base64 + "\n");
   }

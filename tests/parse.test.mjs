@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { extractLinks, parseLink, renameLink, b64encode, b64decode } from "../runner/parse.mjs";
 import { buildOutbound } from "../runner/xray-config.mjs";
 import {
-  computeStatus, computeScore, upsertLink, emptyStore, buildFeeds, buildCategoryFeeds, isConfirmedDead, prune, MAX_CONFIGS,
+  computeStatus, computeScore, upsertLink, emptyStore, buildFeeds, buildCategoryFeeds, isConfirmedDead, prune, MAX_CONFIGS, writePublishDir,
 } from "../runner/store.mjs";
 
 const UUID = "11111111-2222-3333-4444-555555555555";
@@ -116,7 +119,7 @@ test("category feeds include selected statuses and protocol/country intersection
   Object.assign(stable, { status: "stable", history: "111", testCount: 3, country: "DE" });
   upsertLink(store, `trojan://pw@dead.example.org:443?security=tls`, { now: 2 });
   const dead = Object.values(store.configs)[1];
-  Object.assign(dead, { status: "dead", history: "000", testCount: 3, country: "NL" });
+  Object.assign(dead, { status: "dead", history: "00", testCount: 2, country: "NL" });
   upsertLink(store, `ss://${b64encode("aes-256-gcm:pw")}@new.example.org:8388`, { now: 3 });
   const untested = Object.values(store.configs)[2];
   Object.assign(untested, { status: "untested", history: "", testCount: 0, country: "DE" });
@@ -128,6 +131,16 @@ test("category feeds include selected statuses and protocol/country intersection
   assert.ok(categories.has("untested-protocol-ss"));
   assert.equal(categories.get("healthy-protocol-vless-country-de").mix.includes(vless), true);
   assert.equal(categories.get("all").mix.split("\n").length, 3);
+
+  const outDir = mkdtempSync(path.join(os.tmpdir(), "vpn-feed-test-"));
+  try {
+    writePublishDir(store, outDir, 4);
+    for (const name of ["dead.base64.txt", "untested.base64.txt", "all.base64.txt"]) {
+      assert.ok(readFileSync(path.join(outDir, "sub/category", name), "utf8").trim(), `${name} should be published`);
+    }
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
 });
 
 test("score prefers proven-fast over flaky-slow", () => {
