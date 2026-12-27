@@ -1,0 +1,114 @@
+name: Collect and test configs
+
+# Runs entirely on GitHub's free runners (public repo = unlimited standard
+# runner minutes, no credit card). Each run is short and bounded: collect →
+# real Xray tests → publish feeds to the `feeds` branch. Nothing long-lived,
+# no tunnels kept open — this is CI-style testing of this repo's own software.
+#
+# Required: nothing. Optional secrets (Settings → Secrets and variables → Actions):
+#   TG_API_ID, TG_API_HASH, TG_SESSION   dedicated Telegram account for private channels
+#   TG_CHANNELS                          optional channel filter for the private collector
+# Optional repo Variable (Settings → Variables):
+#   XRAY_VERSION                         default v26.12.22
+
+on:
+  schedule:
+    - cron: "23 */3 * * *" # every 3 hours, off the busy :00 mark
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Max configs to test in this run"
+        default: "800"
+
+concurrency:
+  group: collect-and-test
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      STATE_DIR: state
+      HAS_TG_SESSION: ${{ secrets.TG_SESSION != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Xray-core (pinned)
+        env:
+          XRAY_VERSION: ${{ vars.XRAY_VERSION || 'v26.12.22' }}
+        run: |
+          mkdir -p xray
+          curl -fsSL -o xray/xray.zip "https://github.com/XTLS/Xray-core/releases/download/${XRAY_VERSION}/Xray-linux-64.zip"
+          unzip -q xray/xray.zip -d xray
+          chmod +x xray/xray
+          ./xray/xray version | head -n 1
+
+      - name: Restore tester state
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: vpn-config-hub-state-${{ github.run_id }}
+          restore-keys: |
+            vpn-config-hub-state-
+
+      - name: Collect from private Telegram channels (optional)
+        if: env.HAS_TG_SESSION == 'true'
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_SESSION: ${{ secrets.TG_SESSION }}
+          TG_CHANNELS: ${{ secrets.TG_CHANNELS }}
+        run: |
+          python3 -m pip install --quiet telethon
+          python3 runner/telegram_private.py
+
+      - name: Collect, test with Xray, build feeds
+        env:
+          XRAY_BIN: ./xray/xray
+          LIMIT: ${{ github.event.inputs.limit || '800' }}
+          CONCURRENCY: "16"
+          MAX_MINUTES: "35"
+        run: node runner/pipeline.mjs
+
+      - name: Publish feeds (subscription + dashboard data)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_INDEX: site/index.html
+        run: |
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" bash runner/publish.sh
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: state/publish
+
+      - name: Deploy Pages
+        uses: actions/deploy-pages@v4
+
+      - name: Run summary
+        if: always()
+        run: |
+          if [ -f state/publish/meta.json ]; then
+            echo "### Feeds published" >> "$GITHUB_STEP_SUMMARY"
+            cat state/publish/meta.json >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Save tester state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: vpn-config-hub-state-${{ github.run_id }}

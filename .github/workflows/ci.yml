@@ -1,0 +1,36 @@
+name: CI
+
+# Keeps the collector/tester from silently rotting: parser/store unit tests
+# plus a real local Xray server→client tunnel proof on every push.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: node --test tests/
+      - name: Install Xray-core (pinned)
+        env:
+          XRAY_VERSION: ${{ vars.XRAY_VERSION || 'v26.12.22' }}
+        run: |
+          mkdir -p xray
+          curl -fsSL -o xray/xray.zip "https://github.com/XTLS/Xray-core/releases/download/${XRAY_VERSION}/Xray-linux-64.zip"
+          unzip -q xray/xray.zip -d xray
+          chmod +x xray/xray
+      - name: Local Xray tunnel smoke test
+        env:
+          XRAY_BIN: ./xray/xray
+        run: node tools/smoke-local-xray.mjs

@@ -1,0 +1,6 @@
+{
+  "$comment": "Public Telegram channels to collect from (no login needed). Add your channels here: username WITHOUT @. Set enabled=false to pause one. firstPages = how far back to scan the first time (default 5), nextPages = cap per incremental run (default 3). Changes take effect on the next scheduled run — or trigger Actions → Collect and test → Run workflow manually.",
+  "channels": [
+    { "username": "example_public_channel", "enabled": false, "note": "Replace me: put a real public config channel username here and set enabled=true (or delete this line)." }
+  ]
+}

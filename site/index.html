@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPN Config Hub — کانفیگ‌های سالم</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#111a2e; --panel2:#16223c; --line:#223158; --txt:#e6edf7; --mut:#8fa3c4;
+    --grn:#34d399; --amb:#fbbf24; --red:#f87171; --blu:#60a5fa; --acc:#22c55e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--txt)}
+  header{background:linear-gradient(180deg,#0e1730,#0b1220);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px}
+  .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  h1{margin:0;font-size:22px}
+  .sub{color:var(--mut);font-size:13px;margin-top:4px}
+  .langbtn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}
+  .stat b{font-size:20px;display:block}
+  .stat span{color:var(--mut);font-size:12px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  select,input[type=search]{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px}
+  input[type=search]{flex:1;min-width:180px}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px}
+  .tab.on{background:var(--acc);color:#04150a;border-color:var(--acc);font-weight:700}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-size:14px}
+  .btn:hover{border-color:var(--blu)}
+  .btn.pri{background:var(--acc);color:#04150a;border-color:var(--acc);font-weight:700}
+  .btn:disabled{opacity:.45;cursor:default}
+  .note{color:var(--mut);font-size:12.5px;margin-top:10px;line-height:1.9}
+  .banner{margin-top:14px;border:1px solid var(--amb);color:var(--amb);background:#2a2103;border-radius:10px;padding:10px 14px;font-size:13px;display:none}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:12px;padding:12px 14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .badge{font-size:11px;border-radius:999px;padding:3px 9px;border:1px solid}
+  .b-stable{color:var(--grn);border-color:var(--grn);background:#052e22}
+  .b-unstable{color:var(--amb);border-color:var(--amb);background:#2a2103}
+  .b-dead{color:var(--red);border-color:var(--red);background:#2b0d0d}
+  .b-untested{color:var(--mut);border-color:var(--mut);background:#131a29}
+  .lat{font-weight:700;font-variant-numeric:tabular-nums}
+  .lat.good{color:var(--grn)} .lat.mid{color:var(--amb)} .lat.bad{color:var(--red)} .lat.none{color:var(--mut)}
+  .nm{font-weight:600;word-break:break-all}
+  .meta{color:var(--mut);font-size:12px;margin-top:6px;display:flex;flex-wrap:wrap;gap:10px}
+  .meta a{color:var(--blu);text-decoration:none}
+  .dots{letter-spacing:1px}
+  .dots .p{color:var(--grn)} .dots .f{color:var(--red)}
+  .grow{flex:1}
+  .iconbtn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;font-size:13px}
+  .iconbtn:hover{border-color:var(--acc)}
+  details.help{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+  details.help summary{cursor:pointer;font-weight:700}
+  details.help li{margin:6px 0;color:var(--mut);line-height:1.9}
+  details.help code{background:#0a0f1e;border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--txt);direction:ltr;display:inline-block}
+  #toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(50%);background:var(--acc);color:#04150a;font-weight:700;padding:11px 20px;border-radius:999px;display:none;z-index:9}
+  .empty{color:var(--mut);text-align:center;padding:40px 10px}
+  .ltr{direction:ltr;unicode-bidi:isolate}
+  #refreshMeta{color:var(--mut);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div>
+      <h1 data-i18n="title">VPN Config Hub</h1>
+      <div class="sub" data-i18n="subtitle">کانفیگ‌های جمع‌آوری‌شده از تلگرام، تست‌شده با Xray واقعی در دیتاسنتر — مرده‌ها و فیک‌ها حذف شده‌اند</div>
+    </div>
+    <button class="langbtn" id="langBtn">EN</button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div id="refreshMeta"></div>
+  <div class="banner" id="demoBanner" data-i18n="demo">حالت نمایشی: data.json پیدا نشد و داده نمونه نشان داده می‌شود. این لینک‌ها واقعی نیستند.</div>
+
+  <div class="tabs" id="statusTabs"></div>
+  <div class="toolbar">
+    <input type="search" id="q" data-i18n-ph="search" placeholder="جستجو در نام، هاست، کشور…">
+    <select id="protocol"></select>
+    <select id="country"></select>
+    <select id="sort">
+      <option value="best" data-i18n="sortBest">بهترین (امتیاز)</option>
+      <option value="latency" data-i18n="sortLatency">کمترین تأخیر ابری</option>
+      <option value="newest" data-i18n="sortNewest">جدیدترین</option>
+      <option value="lastTested" data-i18n="sortLastTested">تازه تست‌شده</option>
+    </select>
+  </div>
+  <div class="actions">
+    <button class="btn pri" id="copyShown" data-i18n="copyShown">کپی همهٔ نمایش‌داده‌شده</button>
+    <button class="btn" id="copyHealthy" data-i18n="copyHealthy">کپی همهٔ سالم‌ها</button>
+    <button class="btn" id="copySub" data-i18n="copySub">کپی لینک سابسکریپشن</button>
+    <button class="btn" id="copySubMix" title="Plain-text subscription (non-base64)">mix.txt</button>
+    <button class="btn" id="dlTxt" data-i18n="downloadTxt">دانلود ‎.txt</button>
+    <a class="btn" id="hiddifyBtn" style="text-decoration:none" data-i18n="addHiddify">افزودن به Hiddify</a>
+  </div>
+  <p class="note" data-i18n="cloudNote">تأخیر نمایش‌داده‌شده روی تست ابری (دیتاسنتر خارج از ایران) است: فقط مرده/فیک بودن را مشخص می‌کند و اتصال روی اپراتور شما را تضمین نمی‌کند. برای عدد واقعی اینترنت خودتان، سابسکریپشن را در v2rayN/v2rayNG ایمپورت کنید، «تست تأخیر واقعی» (در v2rayN کلید Ctrl+R) بزنید و بر اساس Delay مرتب کنید.</p>
+</div></header>
+
+<main class="wrap">
+  <div id="list"></div>
+  <div class="empty" id="empty" style="display:none" data-i18n="empty">کانفیگی با این فیلترها پیدا نشد.</div>
+  <div style="text-align:center;margin:18px 0"><button class="btn" id="moreBtn" style="display:none" data-i18n="more">نمایش بیشتر</button></div>
+
+  <details class="help">
+    <summary data-i18n="helpTitle">چطور در کلاینت خودم استفاده کنم؟</summary>
+    <ul>
+      <li><b>v2rayN (ویندوز):</b> <span data-i18n="h1">گروه سابسکریپشن ← تنظیمات گروه سابسکریپشن ← افزودن ← لینک ساب را پیست کن. بعد «آپدیت سابسکریپشن» و برای تست با اینترنت خودت Ctrl+R.</span></li>
+      <li><b>v2rayNG (اندروید):</b> <span data-i18n="h2">منو ← Subscriptions ← ‎+‎ ← لینک ساب را بگذار و Enable automatic update را روشن کن. بعد Test real delays.</span></li>
+      <li><b>Hiddify:</b> <span data-i18n="h3">دکمهٔ «افزودن به Hiddify» بالا، یا ‎Home → + → Add manually‎ و لینک ساب.</span></li>
+      <li><span data-i18n="h4">سابسکریپشن خودش هر چند ساعت از سرور آپدیت می‌شود؛ کافی است در کلاینت یک‌بار لینک را اضافه کنی و آپدیت خودکار را روشن نگه داری.</span></li>
+    </ul>
+  </details>
+  <p class="note" id="footNote"></p>
+</main>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const PAGE = 100;
+const $ = (s) => document.querySelector(s);
+
+const I18N = {
+  fa: { all:"همه", healthy:"سالم‌ها", stable:"پایدار", unstable:"ناپایدار", dead:"مرده", untested:"تست‌نشده",
+    protoAll:"همه پروتکل‌ها", countryAll:"همه کشورها", copied:"کپی شد ✓", copiedN:(n)=>`${n} کانفیگ کپی شد ✓`,
+    subCopied:"لینک سابسکریپشن کپی شد ✓", source:"منبع", tested:"آخرین تست ابری", never:"هنوز تست نشده",
+    agoMin:(n)=>`${n} دقیقه پیش`, agoHr:(n)=>`${n} ساعت پیش`, agoDay:(n)=>`${n} روز پیش`, agoNow:"همین الان",
+    total:"کل کانفیگ‌ها", healthyStat:"سالم", deadStat:"مرده", untestedStat:"تست‌نشده",
+    updated:(d)=>`آخرین آپدیت فید: ${d}`, cloud:"تست ابری", copyOne:"کپی", view:"مشاهده" },
+  en: { all:"All", healthy:"Healthy", stable:"Stable", unstable:"Unstable", dead:"Dead", untested:"Untested",
+    protoAll:"All protocols", countryAll:"All countries", copied:"Copied ✓", copiedN:(n)=>`${n} configs copied ✓`,
+    subCopied:"Subscription URL copied ✓", source:"Source", tested:"Last cloud test", never:"Not tested yet",
+    agoMin:(n)=>`${n}m ago`, agoHr:(n)=>`${n}h ago`, agoDay:(n)=>`${n}d ago`, agoNow:"just now",
+    total:"Total configs", healthyStat:"Healthy", deadStat:"Dead", untestedStat:"Untested",
+    updated:(d)=>`Feed updated: ${d}`, cloud:"cloud test", copyOne:"Copy", view:"View" }
+};
+
+let lang = localStorage.getItem("hub-lang") || "fa";
+const t = (k) => I18N[lang][k];
+const T = (k, ...a) => (typeof I18N[lang][k] === "function" ? I18N[lang][k](...a) : I18N[lang][k]);
+
+// ── Demo fallback (shown only when data.json is unreachable, e.g. opening the
+//    file locally) ──────────────────────────────────────────────────────────
+const DEMO = {
+  generatedAt: Date.now(), counts: { total: 4, healthy: 2, stable: 1, unstable: 1, dead: 1, untested: 1 },
+  lastTestedAt: Date.now() - 3600e3,
+  configs: [
+    { hash:"demo1", link:"vless://11111111-2222-3333-4444-555555555555@de.example.org:443?security=tls&type=ws&path=%2F#Demo%20Frankfurt", protocol:"vless", name:"Demo Frankfurt", host:"de.example.org", port:443, network:"ws", security:"tls", sourceChannel:"@demo_channel", sourceUrl:"https://t.me/demo_channel/1", status:"stable", latencyMs:142, score:880, history:"11111", country:"DE", firstSeenAt:Date.now()-86400e3, lastSeenAt:Date.now()-3600e3, lastTestedAt:Date.now()-3600e3 },
+    { hash:"demo2", link:"trojan://demopass@nl.example.org:443?security=tls#Demo%20Amsterdam", protocol:"trojan", name:"Demo Amsterdam", host:"nl.example.org", port:443, network:"tcp", security:"tls", sourceChannel:"@demo_channel", sourceUrl:"https://t.me/demo_channel/2", status:"unstable", latencyMs:210, score:610, history:"1011", country:"NL", firstSeenAt:Date.now()-43200e3, lastSeenAt:Date.now()-7200e3, lastTestedAt:Date.now()-7200e3 },
+  ],
+  others: [
+    { hash:"demo3", link:"ss://ZGVtby1kZW1v@fi.example.org:8388#Demo%20Helsinki", protocol:"ss", name:"Demo Helsinki", host:"fi.example.org", port:8388, network:"tcp", security:"none", sourceChannel:"@demo_channel", sourceUrl:"https://t.me/demo_channel/3", status:"dead", latencyMs:null, score:0, history:"10000", country:"FI", firstSeenAt:Date.now()-172800e3, lastSeenAt:Date.now()-86400e3, lastTestedAt:Date.now()-86400e3 },
+  ],
+};
+
+let DATA = null;          // {configs:[healthy], others:[...]}
+let ALL = [];             // merged
+let isDemo = false;
+const state = { status: "healthy", protocol: "all", country: "all", q: "", sort: "best", limit: PAGE };
+
+function ago(ts) {
+  if (!ts) return t("never");
+  const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (s < 60) return t("agoNow");
+  if (s < 3600) return T("agoMin", Math.floor(s / 60));
+  if (s < 86400) return T("agoHr", Math.floor(s / 3600));
+  return T("agoDay", Math.floor(s / 86400));
+}
+function fmtTime(ts) { return ts ? new Date(ts).toLocaleString(lang === "fa" ? "fa-IR" : "en-GB") : "—"; }
+
+function subBase() {
+  if (location.protocol.startsWith("http")) {
+    return location.origin + location.pathname.replace(/[^/]*$/, "");
+  }
+  return "https://raw.githubusercontent.com/YOURNAME/YOURREPO/feeds/";
+}
+const subText = () => subBase() + "sub/mix.txt";
+const subB64 = () => subBase() + "sub/base64.txt";
+
+async function copyText(text, msg) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+    ta.remove();
+  }
+  if (ok) toast(msg || T("copied"));
+  return ok;
+}
+let toastTimer;
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.style.display = "none"), 2200);
+}
+
+const isHealthy = (c) => (c.status === "stable" || c.status === "unstable") && c.history.endsWith("1");
+
+function filtered() {
+  let rows = ALL.slice();
+  if (state.status === "healthy") rows = rows.filter(isHealthy);
+  else if (state.status !== "all") rows = rows.filter((c) => c.status === state.status);
+  if (state.protocol !== "all") rows = rows.filter((c) => c.protocol === state.protocol);
+  if (state.country !== "all") rows = rows.filter((c) => c.country === state.country);
+  if (state.q) {
+    const q = state.q.toLowerCase();
+    rows = rows.filter((c) => [c.name, c.host, c.country, c.protocol, c.sourceChannel].join(" ").toLowerCase().includes(q));
+  }
+  const by = {
+    best: (a, b) => b.score - a.score || (a.latencyMs ?? 1e9) - (b.latencyMs ?? 1e9),
+    latency: (a, b) => (a.latencyMs ?? 1e9) - (b.latencyMs ?? 1e9) || b.score - a.score,
+    newest: (a, b) => b.firstSeenAt - a.firstSeenAt,
+    lastTested: (a, b) => (b.lastTestedAt ?? 0) - (a.lastTestedAt ?? 0),
+  }[state.sort];
+  return rows.sort(by);
+}
+
+function latClass(ms) { return ms == null ? "none" : ms < 600 ? "good" : ms < 1500 ? "mid" : "bad"; }
+function dots(history) {
+  return `<span class="dots dirlt" dir="ltr">${[...(history || "")].map((c) => c === "1" ? '<span class="p">●</span>' : '<span class="f">●</span>').join("")}</span>`;
+}
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+function renderStats() {
+  const c = DATA.counts || {};
+  const items = [
+    [c.total ?? ALL.length, t("total")], [c.healthy ?? ALL.filter(isHealthy).length, t("healthyStat")],
+    [c.stable ?? 0, t("stable")], [c.unstable ?? 0, t("unstable")],
+    [c.dead ?? 0, t("deadStat")], [c.untested ?? 0, t("untestedStat")],
+  ];
+  $("#stats").innerHTML = items.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  $("#refreshMeta").textContent = DATA.generatedAt ? T("updated", fmtTime(DATA.generatedAt)) : "";
+}
+
+function renderTabs() {
+  const tabs = [["healthy", t("healthy")], ["all", t("all")], ["stable", t("stable")], ["unstable", t("unstable")], ["dead", t("dead")], ["untested", t("untested")]];
+  $("#statusTabs").innerHTML = tabs.map(([v, l]) => `<button class="tab ${state.status === v ? "on" : ""}" data-v="${v}">${l}</button>`).join("");
+  document.querySelectorAll("#statusTabs .tab").forEach((b) => b.onclick = () => { state.status = b.dataset.v; state.limit = PAGE; render(); });
+}
+
+function renderSelects() {
+  const protos = [...new Set(ALL.map((c) => c.protocol))].sort();
+  $("#protocol").innerHTML = `<option value="all">${t("protoAll")}</option>` + protos.map((p) => `<option ${state.protocol === p ? "selected" : ""} value="${esc(p)}">${esc(p.toUpperCase())}</option>`).join("");
+  const countries = [...new Set(ALL.map((c) => c.country).filter(Boolean))].sort();
+  $("#country").innerHTML = `<option value="all">${t("countryAll")}</option>` + countries.map((p) => `<option ${state.country === p ? "selected" : ""} value="${esc(p)}">${esc(p)}</option>`).join("");
+  $("#hiddifyBtn").href = "hiddify://import/" + encodeURIComponent(subB64()) + "#VPN%20Config%20Hub";
+}
+
+function render() {
+  renderStats(); renderTabs(); renderSelects();
+  const rows = filtered();
+  const shown = rows.slice(0, state.limit);
+  $("#empty").style.display = rows.length ? "none" : "block";
+  $("#moreBtn").style.display = rows.length > state.limit ? "inline-block" : "none";
+  $("#list").innerHTML = shown.map((c) => `
+    <article class="card">
+      <div class="row">
+        <span class="badge b-${c.status}">${esc(c.status === "stable" ? t("stable") : c.status === "unstable" ? t("unstable") : c.status === "dead" ? t("dead") : t("untested"))}</span>
+        <span class="lat ${latClass(c.latencyMs)}">${c.latencyMs ? c.latencyMs + "ms" : "--"}</span>
+        <span class="nm">${esc(c.name || c.host)}</span>
+        <span class="grow"></span>
+        ${dots(c.history)}
+        <button class="iconbtn" data-copy="${c.hash}">${t("copyOne")}</button>
+      </div>
+      <div class="meta">
+        <span class="ltr">${esc(c.protocol.toUpperCase())} · ${esc(c.host)}:${esc(c.port)}${c.country ? " · " + esc(c.country) : ""} · ${esc(c.network)}${c.security && c.security !== "none" ? "/" + esc(c.security) : ""}</span>
+        ${c.sourceChannel ? `<span>${t("source")}: ${c.sourceUrl ? `<a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">${esc(c.sourceChannel)}</a>` : esc(c.sourceChannel)}</span>` : ""}
+        <span>${t("tested")} (${t("cloud")}): ${esc(ago(c.lastTestedAt))}</span>
+        <span>★ ${c.score}</span>
+      </div>
+    </article>`).join("");
+  const byHash = new Map(ALL.map((c) => [c.hash, c]));
+  document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => { const c = byHash.get(b.dataset.copy); if (c) copyText(c.link); });
+  $("#footNote").textContent = isDemo ? "" : `${subB64()}`;
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const raw = el.getAttribute("data-i18n");
+    if (I18N[lang][raw]) el.textContent = I18N[lang][raw];
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = I18N.en[el.getAttribute("data-i18n-ph")] ? (lang === "fa" ? el.placeholder : el.placeholder) : el.placeholder; });
+  $("#q").placeholder = lang === "fa" ? "جستجو در نام، هاست، کشور…" : "Search name, host, country…";
+  $("#demoBanner").style.display = isDemo ? "block" : "none";
+  $("#langBtn").textContent = lang === "fa" ? "EN" : "فا";
+  render();
+}
+
+async function load() {
+  try {
+    const res = await fetch("data.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    DATA = await res.json();
+    isDemo = false;
+  } catch {
+    DATA = DEMO;
+    isDemo = true;
+  }
+  ALL = [...(DATA.configs || []), ...(DATA.others || [])];
+  applyLang();
+}
+
+$("#langBtn").onclick = () => { lang = lang === "fa" ? "en" : "fa"; localStorage.setItem("hub-lang", lang); applyLang(); };
+let qTimer;
+$("#q").addEventListener("input", (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value.trim(); state.limit = PAGE; render(); }, 180); });
+$("#protocol").addEventListener("change", (e) => { state.protocol = e.target.value; state.limit = PAGE; render(); });
+$("#country").addEventListener("change", (e) => { state.country = e.target.value; state.limit = PAGE; render(); });
+$("#sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
+$("#moreBtn").onclick = () => { state.limit += PAGE; render(); };
+$("#copyShown").onclick = () => { const rows = filtered().slice(0, state.limit); copyText(rows.map((c) => c.link).join("\n"), T("copiedN", rows.length)); };
+$("#copyHealthy").onclick = () => { const rows = ALL.filter(isHealthy); copyText(rows.map((c) => c.link).join("\n"), T("copiedN", rows.length)); };
+$("#copySub").onclick = () => copyText(subB64(), t("subCopied"));
+$("#copySubMix").onclick = () => copyText(subText(), t("subCopied"));
+$("#dlTxt").onclick = () => {
+  const rows = filtered().slice(0, state.limit);
+  const blob = new Blob([rows.map((c) => c.link).join("\n") + "\n"], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "vpn-configs.txt"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+load();
+</script>
+</body>
+</html>
