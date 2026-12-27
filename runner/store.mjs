@@ -243,9 +243,12 @@ export function buildCategoryFeeds(configs) {
     categories.set(key, { mix, base64: b64encode(mix) });
   };
   const groups = {
-    healthy: configs,
+    all: configs,
+    healthy: configs.filter(isHealthy),
     stable: configs.filter((config) => config.status === "stable"),
     unstable: configs.filter((config) => config.status === "unstable"),
+    dead: configs.filter((config) => config.status === "dead"),
+    untested: configs.filter((config) => config.status === "untested"),
   };
 
   for (const [status, group] of Object.entries(groups)) {

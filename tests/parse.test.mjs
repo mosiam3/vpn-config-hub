@@ -108,16 +108,26 @@ test("confirmed dead configs are excluded from published dashboard data", () => 
   assert.equal(counts.total, 0);
 });
 
-test("category feeds reflect healthy protocol and country intersections", () => {
+test("category feeds include selected statuses and protocol/country intersections", () => {
   const store = emptyStore();
   const vless = `vless://${UUID}@node.example.org:443?security=tls`;
   upsertLink(store, vless, { now: 1 });
-  const config = Object.values(store.configs)[0];
-  Object.assign(config, { status: "stable", history: "111", testCount: 3, country: "DE" });
-  const categories = buildCategoryFeeds([config]);
+  const stable = Object.values(store.configs)[0];
+  Object.assign(stable, { status: "stable", history: "111", testCount: 3, country: "DE" });
+  upsertLink(store, `trojan://pw@dead.example.org:443?security=tls`, { now: 2 });
+  const dead = Object.values(store.configs)[1];
+  Object.assign(dead, { status: "dead", history: "000", testCount: 3, country: "NL" });
+  upsertLink(store, `ss://${b64encode("aes-256-gcm:pw")}@new.example.org:8388`, { now: 3 });
+  const untested = Object.values(store.configs)[2];
+  Object.assign(untested, { status: "untested", history: "", testCount: 0, country: "DE" });
+
+  const categories = buildCategoryFeeds([stable, dead, untested]);
   assert.ok(categories.has("healthy-protocol-vless-country-de"));
   assert.ok(categories.has("stable-protocol-vless"));
+  assert.ok(categories.has("dead-country-nl"));
+  assert.ok(categories.has("untested-protocol-ss"));
   assert.equal(categories.get("healthy-protocol-vless-country-de").mix.includes(vless), true);
+  assert.equal(categories.get("all").mix.split("\n").length, 3);
 });
 
 test("score prefers proven-fast over flaky-slow", () => {
