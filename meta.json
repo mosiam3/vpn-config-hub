@@ -1,11 +1,11 @@
 {
-  "generatedAt": 1798384932690,
+  "generatedAt": 1798385024105,
   "counts": {
-    "total": 47,
-    "stable": 14,
-    "unstable": 4,
-    "dead": 29,
+    "total": 667,
+    "stable": 2,
+    "unstable": 47,
+    "dead": 618,
     "untested": 0,
-    "healthy": 16
+    "healthy": 35
   }
 }
