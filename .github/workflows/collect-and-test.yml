@@ -26,8 +26,6 @@ concurrency:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 jobs:
   run:
@@ -86,19 +84,6 @@ jobs:
           SITE_INDEX: site/index.html
         run: |
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" bash runner/publish.sh
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: state/publish
-
-      - name: Deploy Pages
-        uses: actions/deploy-pages@v4
 
       - name: Run summary
         if: always()
