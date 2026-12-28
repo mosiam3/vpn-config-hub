@@ -1,1 +1,7 @@
-PLACEHOLDER_PKG
+{
+  "private": true,
+  "description": "Vercel functions for the VPN Config Hub dashboard",
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
