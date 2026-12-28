@@ -229,11 +229,14 @@ export function buildFeeds(store, now = Date.now()) {
   return { mix, base64: b64encode(mix), dataJson, counts };
 }
 
-function categoryKey(status, protocol = null, country = null) {
+function categoryKey(status, protocol = null, country = null, source = null) {
+  // Sanitize source into a safe filename token (strip non-alphanumeric).
+  const sourceToken = source ? String(source).replace(/[^a-zA-Z0-9]/g, "").slice(0, 40) : null;
   return [
     status,
     ...(protocol ? [`protocol-${protocol}`] : []),
     ...(country ? [`country-${country}`] : []),
+    ...(sourceToken ? [`source-${sourceToken}`] : []),
   ].join("-").toLowerCase().replace(/[^a-z0-9-]/g, "");
 }
 
@@ -257,6 +260,7 @@ export function buildCategoryFeeds(configs) {
     add(categoryKey(status), group);
     const protocols = [...new Set(group.map((config) => config.protocol))];
     const countries = [...new Set(group.map((config) => config.country?.toLowerCase()).filter(Boolean))];
+    const sources = [...new Set(group.map((config) => config.sourceChannel).filter(Boolean))];
     for (const protocol of protocols) {
       const matching = group.filter((config) => config.protocol === protocol);
       add(categoryKey(status, protocol), matching);
@@ -272,6 +276,11 @@ export function buildCategoryFeeds(configs) {
         );
         add(categoryKey(status, protocol, country), matching);
       }
+    }
+    // Source-specific feeds (status + source, all protocols/countries).
+    for (const source of sources) {
+      const matching = group.filter((config) => config.sourceChannel === source);
+      add(categoryKey(status, null, null, source), matching);
     }
   }
   return categories;

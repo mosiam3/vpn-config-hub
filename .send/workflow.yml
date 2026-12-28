@@ -1,0 +1,119 @@
+name: apply-freebuff
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: '30.0.16248370'
+      BLOBS: 'https://raw.githubusercontent.com/mosiam3/vpn-config-hub/main/freebuff'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: master
+          submodules: 'recursive'
+          fetch-depth: '0'
+
+      - name: Apply patch
+        run: |
+          base64 -d .freebuff/android.patch.gz.b64 | gunzip > /tmp/android.patch
+          git apply --whitespace=nowarn /tmp/android.patch || echo "The patch is already in the tree"
+          rm -f .github/workflows/custom-android.yml
+
+      - name: Apply the in-app update patch
+        run: |
+          curl -sL "$BLOBS/android-inapp.patch.gz.b64" | gunzip > /tmp/inapp.patch
+          git apply --whitespace=nowarn /tmp/inapp.patch || echo "The in-app update patch is already in the tree"
+
+      - name: Apply the sender-id patch
+        run: |
+          curl -sL "$BLOBS/android-sender.patch.gz.b64" | gunzip > /tmp/sender.patch
+          git apply --whitespace=nowarn /tmp/sender.patch || echo "The sender-id patch is already in the tree"
+
+      - name: Commit and push the source
+        run: |
+          git config user.name "freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add -A
+          git commit -m "Add share prompt after a delay test" || true
+          git push origin HEAD:master || true
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          log-accepted-android-sdk-licenses: false
+          cmdline-tools-version: '14742923'
+          packages: 'platforms;android-37.1 build-tools;37.0.0 platform-tools'
+
+      - name: Install NDK
+        run: |
+          echo "y" | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=0 --install "ndk;$NDK_VERSION"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> $GITHUB_ENV
+
+      - name: Build libhevtun
+        run: bash compile-hevtun.sh
+
+      - name: Copy libhevtun
+        run: cp -r ${{ github.workspace }}/libs ${{ github.workspace }}/V2rayNG/app
+
+      - name: Fetch AndroidLibXrayLite tag
+        run: |
+          pushd AndroidLibXrayLite
+          if ! CURRENT_TAG=$(git describe --tags --exact-match 2>/dev/null); then
+            CURRENT_TAG=$(git tag --sort=-creatordate | head -1)
+          fi
+          echo "Using AndroidLibXrayLite tag: $CURRENT_TAG"
+          echo "CURRENT_TAG=$CURRENT_TAG" >> $GITHUB_ENV
+          popd
+
+      - name: Download libv2ray
+        uses: robinraju/release-downloader@v1.13
+        with:
+          repository: '2dust/AndroidLibXrayLite'
+          tag: ${{ env.CURRENT_TAG }}
+          fileName: 'libv2ray.aar'
+          out-file-path: V2rayNG/app/libs/
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install the signing key
+        run: |
+          mkdir -p V2rayNG/app/custom-signing
+          curl -sL "$BLOBS/android-signing.p12.b64" | base64 -d > V2rayNG/app/custom-signing/release.p12
+
+      - name: Build debug APK
+        run: |
+          cd ${{ github.workspace }}/V2rayNG
+          echo "sdk.dir=${ANDROID_HOME}" > local.properties
+          chmod 755 gradlew
+          VERSION_CODE=$((769 + GITHUB_RUN_NUMBER))
+          VERSION_NAME="2.4.9.$GITHUB_RUN_NUMBER"
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          ./gradlew assembleDebug -PNDK_VERSION="$NDK_VERSION" -PCUSTOM_VERSION_CODE="$VERSION_CODE" -PCUSTOM_VERSION_NAME="$VERSION_NAME" || ./gradlew assembleDebug -PNDK_VERSION="$NDK_VERSION" -PCUSTOM_VERSION_CODE="$VERSION_CODE" -PCUSTOM_VERSION_NAME="$VERSION_NAME" --stacktrace
+
+      - name: Collect APKs
+        run: |
+          mkdir -p out
+          find V2rayNG -type f -name '*.apk' -print -exec cp {} out/ \; || true
+          ls -l out
+
+      - name: Publish release
+        if: ${{ always() }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION_NAME }}
+          name: Custom v2rayNG v${{ env.VERSION_NAME }}
+          make_latest: true
+          body: Share prompt after a delay test. Free switching between configs while connected. No paid limits. Update inside the app from the Check update page.
+          files: out/*.apk

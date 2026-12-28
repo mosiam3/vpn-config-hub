@@ -108,9 +108,10 @@ test("saveRows inserts every row with a parameterized query", async () => {
   const saved = await saveRows(query, rows, "ip1");
   assert.equal(saved, 2);
   assert.match(seen.text, /insert into ping_reports/);
-  assert.equal(seen.params.length, 16);
+  assert.equal(seen.params.length, 18);
   assert.equal(seen.params[0], rows[0].linkId);
   assert.equal(seen.params[3], 100);
   assert.equal(seen.params[5], "ip1");
-  assert.equal(seen.params[11], null);
+  assert.equal(seen.params[6], null); // sender_hash is null when no senderId
+  assert.equal(seen.params[12], null); // row1 latencyMs
 });

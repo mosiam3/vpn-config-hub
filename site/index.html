@@ -312,9 +312,7 @@ function subBase() {
 }
 function categorySubscriptionUrl() {
   if (!filtered().length) return null;
-  // A source filter has no server-side subscription yet, so offer none.
-  if (state.source !== "all") return null;
-  if (state.operator === "global" && !state.q && state.sort === "best" && state.status !== "all") {
+  if (state.operator === "global" && !state.q && state.sort === "best" && state.status !== "all" && state.source === "all") {
     const key = [
       state.status,
       ...(state.protocol === "all" ? [] : [`protocol-${state.protocol}`]),
@@ -329,6 +327,7 @@ function categorySubscriptionUrl() {
   url.searchParams.set("country", state.country);
   url.searchParams.set("sort", state.sort);
   if (state.q) url.searchParams.set("q", state.q);
+  if (state.source !== "all") url.searchParams.set("source", state.source);
   return url.toString();
 }
 

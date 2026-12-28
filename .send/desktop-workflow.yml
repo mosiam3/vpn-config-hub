@@ -1,0 +1,82 @@
+name: Custom Windows v2rayN
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to publish, like v7.25.7
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Apply the update-source patch
+        shell: pwsh
+        run: |
+          $b64 = (Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/mosiam3/vpn-config-hub/main/freebuff/desktop-update.patch.gz.b64").Content
+          $raw = [Convert]::FromBase64String($b64)
+          $inputStream = New-Object System.IO.MemoryStream(,$raw)
+          $gzip = New-Object System.IO.Compression.GzipStream($inputStream, [System.IO.Compression.CompressionMode]::Decompress)
+          $outStream = New-Object System.IO.MemoryStream
+          $gzip.CopyTo($outStream)
+          [IO.File]::WriteAllBytes("patch.diff", $outStream.ToArray())
+          git -c core.autocrlf=false apply --whitespace=nowarn patch.diff
+          if ($LASTEXITCODE -ne 0) { Write-Host "The patch is already in the tree" }
+
+      - name: Apply the sender-id patch
+        shell: pwsh
+        run: |
+          $b64 = (Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/mosiam3/vpn-config-hub/main/freebuff/windows-sender.patch.gz.b64").Content
+          $raw = [Convert]::FromBase64String($b64)
+          $inputStream = New-Object System.IO.MemoryStream(,$raw)
+          $gzip = New-Object System.IO.Compression.GzipStream($inputStream, [System.IO.Compression.CompressionMode]::Decompress)
+          $outStream = New-Object System.IO.MemoryStream
+          $gzip.CopyTo($outStream)
+          [IO.File]::WriteAllBytes("sender.diff", $outStream.ToArray())
+          git -c core.autocrlf=false apply --whitespace=nowarn sender.diff
+          if ($LASTEXITCODE -ne 0) { Write-Host "The sender-id patch is already in the tree" }
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.1xx
+
+      - name: Build the app and the updater
+        shell: pwsh
+        run: |
+          $version = "${{ inputs.release_tag }}".TrimStart('v')
+          dotnet publish ./v2rayN/v2rayN/v2rayN.csproj -c Release -r win-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true -p:Version=$version -o publish
+          dotnet publish ./v2rayN/AmazTool/AmazTool.csproj -c Release -r win-x64 -p:SelfContained=true -p:PublishSingleFile=true -p:EnableWindowsTargeting=true -o amaztool
+
+      - name: Package the app and the cores
+        shell: pwsh
+        run: |
+          $package = "v2rayN-custom-Windows-x64"
+          New-Item -ItemType Directory -Force -Path $package | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-64.zip" -OutFile cores.zip
+          Expand-Archive -Path cores.zip -DestinationPath $package -Force
+          Copy-Item -Path publish\* -Destination $package -Recurse -Force
+          Copy-Item -Path amaztool\AmazTool.exe -Destination $package -Force
+          Compress-Archive -Path $package -DestinationPath "$package.zip" -CompressionLevel Fastest
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        shell: pwsh
+        run: |
+          gh release create $env:RELEASE_TAG "v2rayN-custom-Windows-x64.zip" `
+            --repo $env:GITHUB_REPOSITORY `
+            --latest `
+            --title "Custom v2rayN Windows for $env:RELEASE_TAG" `
+            --notes "Configurable real-ping batch size, automatic real-ping schedule and delay-sorted profiles. The app can now update itself: Check update downloads this zip, AmazTool replaces the files and starts the app again."

@@ -49,7 +49,7 @@ function operatorLink(config, operator) {
   return `${config.link.split("#")[0]}#${encodeURIComponent(label)}`;
 }
 
-function filterConfigs(data, { status, protocol, country, sort, q, operator = "global" }) {
+function filterConfigs(data, { status = "all", protocol = "all", country = "all", sort = "best", q = "", operator = "global", source = "all" } = {}) {
   const configs = [...(data.configs || []), ...(data.others || [])];
   const matches = configs.filter((config) => {
     const configStatus = statusFor(config, operator);
@@ -59,6 +59,7 @@ function filterConfigs(data, { status, protocol, country, sort, q, operator = "g
     if (status !== "all" && status !== "healthy" && configStatus !== status) return false;
     if (protocol !== "all" && config.protocol !== protocol) return false;
     if (country !== "all" && String(config.country || "").toLowerCase() !== country) return false;
+    if (source !== "all" && String(config.sourceChannel ?? "") !== source) return false;
     if (q) {
       const haystack = [config.name, config.host, config.country, config.protocol, config.sourceChannel]
         .join(" ").toLowerCase();
@@ -97,8 +98,10 @@ async function handler(req, res) {
   const sort = params.get("sort") || "best";
   const q = (params.get("q") || "").trim().toLowerCase();
   const operator = (params.get("operator") || "global").toLowerCase();
+  const source = (params.get("source") || "all").trim();
   if (!STATUSES.has(status) || !OPERATORS.has(operator) || !/^[a-z0-9-]{1,20}$/.test(protocol) ||
-      !/^(all|[a-z0-9-]{1,8})$/.test(country) || !SORTS.has(sort) || q.length > 100) {
+      !/^(all|[a-z0-9-]{1,8})$/.test(country) || !SORTS.has(sort) || q.length > 100 ||
+      (source !== "all" && source.length > 200)) {
     return writeError(res, 400, "Invalid subscription filters");
   }
 
@@ -109,7 +112,7 @@ async function handler(req, res) {
     if (!Array.isArray(data.configs) || !Array.isArray(data.others)) {
       throw new Error("Feed data has an invalid shape");
     }
-    const links = filterConfigs(data, { status, protocol, country, sort, q, operator })
+    const links = filterConfigs(data, { status, protocol, country, sort, q, operator, source })
       .map((config) => operatorLink(config, operator));
     const encoded = links.length ? `${Buffer.from(links.join("\n"), "utf8").toString("base64")}\n` : "";
     res.statusCode = 200;
