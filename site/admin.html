@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدیریت فرستنده‌ها — VPN Config Hub</title>
+<style>
+  :root{--bg:#0b1220;--panel:#111a2e;--panel2:#16223c;--line:#223158;--txt:#e6edf7;--mut:#8fa3c4;--grn:#34d399;--amb:#fbbf24;--red:#f87171;--blu:#60a5fa;--acc:#22c55e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--txt)}
+  .wrap{max-width:960px;margin:0 auto;padding:18px 16px}
+  h1{margin:0;font-size:20px}
+  .sub{color:var(--mut);font-size:13px;margin-top:4px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  input{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;flex:1;min-width:160px}
+  .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-size:14px}
+  .btn.pri{background:var(--acc);color:#04150a;border-color:var(--acc);font-weight:700}
+  .btn.danger{border-color:var(--red);color:var(--red)}
+  .btn:disabled{opacity:.45;cursor:default}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--mut);font-weight:600;font-size:12px}
+  code{background:#0a0f1e;border:1px solid var(--line);padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block;font-size:11px}
+  .badge{font-size:11px;border-radius:999px;padding:2px 8px;border:1px solid}
+  .b-blocked{color:var(--red);border-color:var(--red);background:#2b0d0d}
+  .b-ok{color:var(--grn);border-color:var(--grn);background:#052e22}
+  .msg{color:var(--mut);font-size:13px;margin-top:10px;min-height:20px}
+  .msg.err{color:var(--red)}
+  .msg.ok{color:var(--grn)}
+  .ltr{direction:ltr;unicode-bidi:isolate}
+  .muted{color:var(--mut);font-size:12px}
+  @media(max-width:640px){table{font-size:12px}th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>مدیریت فرستنده‌ها</h1>
+  <div class="sub">فهرست فرستنده‌های گزارش تأخیر و مسدودسازی فرستنده‌های مزاحم. فقط برای مدیر.</div>
+
+  <div class="card">
+    <div class="row">
+      <input id="token" type="password" placeholder="توکن مدیر (ADMIN_TOKEN)" autocomplete="off">
+      <button class="btn pri" id="loadBtn" type="button">بارگذاری</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <b>فرستنده‌های اخیر</b>
+      <button class="btn" id="refreshBtn" type="button">بروزرسانی</button>
+    </div>
+    <div id="senders"></div>
+  </div>
+
+  <div class="card">
+    <b>لیست مسدودها</b>
+    <div id="blocked"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const fmt = (ts) => ts ? new Date(ts).toLocaleString("fa-IR") : "—";
+const short = (s) => s ? String(s).slice(0, 12) + "…" : "—";
+
+function msg(text, kind = "") {
+  const el = $("#msg");
+  el.textContent = text;
+  el.className = "msg " + kind;
+}
+
+function headers() {
+  return { "content-type": "application/json", "x-admin-token": $("#token").value.trim() };
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(path, { ...options, headers: { ...headers(), ...(options.headers || {}) } });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+function renderSenders(senders) {
+  if (!senders.length) { $("#senders").innerHTML = '<p class="muted">هنوز گزارشی ثبت نشده.</p>'; return; }
+  $("#senders").innerHTML = `
+    <table>
+      <thead><tr><th>شناسه فرستنده</th><th>IP hash</th><th>گزارش‌ها</th><th>آخرین</th><th>وضعیت</th><th></th></tr></thead>
+      <tbody>${senders.map((s) => `
+        <tr>
+          <td><code>${esc(short(s.sender_hash))}</code></td>
+          <td><code>${esc(short(s.ip_hash))}</code></td>
+          <td>${esc(s.reports)}</td>
+          <td>${esc(fmt(s.last_seen))}</td>
+          <td>${s.blocked ? '<span class="badge b-blocked">مسدود</span>' : '<span class="badge b-ok">آزاد</span>'}</td>
+          <td>${s.blocked
+            ? `<button class="btn" data-unblock-sender="${esc(s.sender_hash || "")}" data-unblock-ip="${esc(s.ip_hash || "")}">رفع مسدودی</button>`
+            : `<button class="btn danger" data-block-sender="${esc(s.sender_hash || "")}" data-block-ip="${esc(s.ip_hash || "")}">مسدود کردن</button>`}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>`;
+  document.querySelectorAll("[data-block-sender]").forEach((b) => b.onclick = async () => {
+    try {
+      await api("api/block", { method: "POST", body: JSON.stringify({ senderHash: b.dataset.blockSender || null, ipHash: b.dataset.blockIp || null, reason: "manual" }) });
+      msg("فرستنده مسدود شد.", "ok"); load();
+    } catch (e) { msg(e.message, "err"); }
+  });
+  document.querySelectorAll("[data-unblock-sender]").forEach((b) => b.onclick = async () => {
+    try {
+      await api("api/block", { method: "DELETE", body: JSON.stringify({ senderHash: b.dataset.unblockSender || null, ipHash: b.dataset.unblockIp || null }) });
+      msg("مسدودی برداشته شد.", "ok"); load();
+    } catch (e) { msg(e.message, "err"); }
+  });
+}
+
+function renderBlocked(blocked) {
+  if (!blocked.length) { $("#blocked").innerHTML = '<p class="muted">لیست مسدودها خالی است.</p>'; return; }
+  $("#blocked").innerHTML = `
+    <table>
+      <thead><tr><th>شناسه فرستنده</th><th>IP hash</th><th>دلیل</th><th>تاریخ</th><th></th></tr></thead>
+      <tbody>${blocked.map((b) => `
+        <tr>
+          <td><code>${esc(short(b.sender_hash))}</code></td>
+          <td><code>${esc(short(b.ip_hash))}</code></td>
+          <td>${esc(b.reason || "—")}</td>
+          <td>${esc(fmt(b.created_at))}</td>
+          <td><button class="btn" data-unblock-id="${esc(b.id)}">حذف</button></td>
+        </tr>`).join("")}
+      </tbody>
+    </table>`;
+  document.querySelectorAll("[data-unblock-id]").forEach((b) => b.onclick = async () => {
+    try {
+      await api("api/block", { method: "DELETE", body: JSON.stringify({ id: b.dataset.unblockId }) });
+      msg("مسدودی حذف شد.", "ok"); load();
+    } catch (e) { msg(e.message, "err"); }
+  });
+}
+
+async function load() {
+  if (!$("#token").value.trim()) { msg("توکن مدیر را وارد کن.", "err"); return; }
+  msg("در حال بارگذاری…");
+  try {
+    const data = await api("api/senders");
+    renderSenders(data.senders || []);
+    renderBlocked(data.blocked || []);
+    msg("بارگذاری شد.", "ok");
+  } catch (e) {
+    msg(e.message, "err");
+  }
+}
+
+$("#loadBtn").onclick = load;
+$("#refreshBtn").onclick = load;
+$("#token").addEventListener("keydown", (e) => { if (e.key === "Enter") load(); });
+</script>
+</body>
+</html>

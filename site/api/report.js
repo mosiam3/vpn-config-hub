@@ -215,6 +215,73 @@ async function checkBlocked(query, senderHash, ipHash) {
   return rows.length > 0;
 }
 
+// Admin token from environment. Empty means admin endpoints are disabled.
+function adminToken() {
+  return String(process.env.ADMIN_TOKEN || process.env.REPORT_ADMIN_TOKEN || "").trim();
+}
+
+/** List recent senders with report counts and blocked status. */
+async function listSenders(query, limit = 50) {
+  const cap = Math.max(1, Math.min(200, Number(limit) || 50));
+  const { rows } = await query(
+    `select p.sender_hash, p.ip_hash, count(*)::int as reports,
+            max(p.received_at) as last_seen, min(p.received_at) as first_seen,
+            exists (
+              select 1 from blocked_senders b
+              where (b.sender_hash = p.sender_hash and p.sender_hash is not null)
+                 or (b.ip_hash = p.ip_hash and p.ip_hash is not null)
+            ) as blocked
+     from ping_reports p
+     group by p.sender_hash, p.ip_hash
+     order by max(p.received_at) desc
+     limit $1`,
+    [cap],
+  );
+  return rows;
+}
+
+/** List blocked senders. */
+async function listBlocked(query, limit = 100) {
+  const cap = Math.max(1, Math.min(500, Number(limit) || 100));
+  const { rows } = await query(
+    `select id, sender_hash, ip_hash, reason, created_at, expires_at
+     from blocked_senders
+     order by created_at desc
+     limit $1`,
+    [cap],
+  );
+  return rows;
+}
+
+/** Add a sender (by sender_hash and/or ip_hash) to the block list. */
+async function blockSender(query, { senderHash = null, ipHash = null, reason = null, expiresAt = null } = {}) {
+  const sh = senderHash ? String(senderHash).trim().slice(0, 64) : null;
+  const ih = ipHash ? String(ipHash).trim().slice(0, 64) : null;
+  if (!sh && !ih) throw new Error("senderHash or ipHash is required");
+  const expiry = expiresAt ? new Date(expiresAt) : null;
+  const { rows } = await query(
+    `insert into blocked_senders (sender_hash, ip_hash, reason, expires_at)
+     values ($1, $2, $3, $4) returning id`,
+    [sh, ih, reason ? String(reason).slice(0, 200) : null, expiry],
+  );
+  return rows[0]?.id ?? null;
+}
+
+/** Remove a block by id, or by sender_hash/ip_hash. */
+async function unblockSender(query, { id = null, senderHash = null, ipHash = null } = {}) {
+  if (id) {
+    await query(`delete from blocked_senders where id = $1`, [Number(id)]);
+    return;
+  }
+  const sh = senderHash ? String(senderHash).trim().slice(0, 64) : null;
+  const ih = ipHash ? String(ipHash).trim().slice(0, 64) : null;
+  if (!sh && !ih) throw new Error("id or senderHash/ipHash is required");
+  await query(
+    `delete from blocked_senders where (sender_hash is not distinct from $1) or (ip_hash is not distinct from $2)`,
+    [sh, ih],
+  );
+}
+
 function readBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
   if (typeof req.body === "string" && req.body) {
@@ -283,6 +350,12 @@ module.exports = async function handler(req, res) {
   }
 };
 
+module.exports.getQuery = getQuery;
+module.exports.adminToken = adminToken;
+module.exports.listSenders = listSenders;
+module.exports.listBlocked = listBlocked;
+module.exports.blockSender = blockSender;
+module.exports.unblockSender = unblockSender;
 module.exports.normalizeReport = normalizeReport;
 module.exports.linkIdFor = linkIdFor;
 module.exports.checkRateLimit = checkRateLimit;

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX Preview — VPN Config Hub</title>
+<style>
+  :root{--bg:#0b1220;--panel:#111a2e;--panel2:#16223c;--line:#223158;--txt:#e6edf7;--mut:#8fa3c4;--grn:#34d399;--amb:#fbbf24;--red:#f87171;--blu:#60a5fa;--acc:#22c55e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--txt)}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px}
+  header{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0e1730,#0b1220)}
+  h1{margin:0;font-size:22px}
+  .sub{color:var(--mut);font-size:13px;margin-top:4px}
+  .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .top-actions{display:flex;align-items:center;gap:10px}
+  .badge{font-size:11px;border-radius:999px;padding:3px 9px;border:1px solid}
+  .b-stable{color:var(--grn);border-color:var(--grn);background:#052e22}
+  .b-unstable{color:var(--amb);border-color:var(--amb);background:#2a2103}
+  .b-dead{color:var(--red);border-color:var(--red);background:#2b0d0d}
+  .b-untested{color:var(--mut);border-color:var(--mut);background:#131a29}
+  .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-size:14px}
+  .btn.pri{background:var(--acc);color:#04150a;border-color:var(--acc);font-weight:700}
+  .btn:disabled{opacity:.45;cursor:default}
+  .iconbtn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;width:36px;height:36px;display:grid;place-items:center;cursor:pointer}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:12px;padding:14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .grow{flex:1}
+  .lat{font-weight:700;font-variant-numeric:tabular-nums}
+  .lat.good{color:var(--grn)} .lat.mid{color:var(--amb)} .lat.bad{color:var(--red)} .lat.none{color:var(--mut)}
+  .nm{font-weight:600;word-break:break-all}
+  .meta{color:var(--mut);font-size:12px;margin-top:6px;display:flex;flex-wrap:wrap;gap:10px}
+  .meta a{color:var(--blu);text-decoration:none}
+  .dots{letter-spacing:1px}
+  .dots .p{color:var(--grn)} .dots .f{color:var(--red)}
+  .empty{color:var(--mut);text-align:center;padding:40px 10px}
+  .skeleton{position:relative;display:block;overflow:hidden;background:#1b2740;border-radius:7px}
+  .skeleton::after{position:absolute;inset:0;content:"";transform:translateX(-100%);background:linear-gradient(100deg,transparent 20%,#ffffff20 48%,transparent 76%);animation:skeleton-shimmer 1.5s infinite}
+  @keyframes skeleton-shimmer{to{transform:translateX(100%)}}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px;color:var(--mut)}
+  .chip.on{background:var(--acc);color:#04150a;border-color:var(--acc);font-weight:700}
+  .chip .count{font-size:11px;opacity:.8}
+  .hero{background:linear-gradient(135deg,#0e2a1f,#0b1220);border:1px solid var(--grn);border-radius:16px;padding:16px;margin-top:14px}
+  .hero h2{margin:0 0 6px;font-size:16px;color:var(--grn)}
+  .hero .reason{color:var(--mut);font-size:12.5px;margin-bottom:10px}
+  .hero .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .toggle{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:12px}
+  .toggle.on{border-color:var(--blu);color:var(--blu)}
+  .drawer{display:none;margin-top:10px;padding:12px;background:var(--panel2);border-radius:12px;border:1px solid var(--line)}
+  .drawer.open{display:block}
+  .drawer .row{gap:8px}
+  select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px}
+  input[type=search]{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;width:100%}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}
+  .stat b{font-size:20px;display:block}
+  .stat span{color:var(--mut);font-size:12px}
+  .note{color:var(--mut);font-size:12.5px;margin-top:10px;line-height:1.9}
+  .toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(50%);background:var(--acc);color:#04150a;font-weight:700;padding:11px 20px;border-radius:999px;display:none;z-index:9}
+  .empty-state{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:24px;text-align:center;margin-top:12px}
+  .empty-state h3{margin:0 0 6px}
+  .empty-state .actions{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .sticky{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .section-title{font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:700}
+  .ux-notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:24px}
+  .ux-notes h3{margin:0 0 8px}
+  .ux-notes li{margin:6px 0;color:var(--mut);line-height:1.8;font-size:13px}
+  .kbd{background:#0a0f1e;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:11px}
+  @media(max-width:760px){.stats{display:grid;grid-template-columns:repeat(3,1fr)}.stat{min-width:0;padding:9px 10px}.stat b{font-size:18px}}
+  .ltr{direction:ltr;unicode-bidi:isolate}
+  .dirlt{direction:ltr}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>VPN Config Hub <span style="font-size:12px;color:var(--mut);font-weight:400">— UX preview</span></h1>
+      <div class="sub">پیش‌نمایش پیشنهادهای تجربهٔ کاربری. صفحهٔ اصلی تغییر نکرده است.</div>
+    </div>
+    <div class="top-actions">
+      <span id="refreshMeta" style="color:var(--mut);font-size:12px"></span>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+</div></header>
+
+<main class="wrap">
+  <!-- 1. Progressive disclosure: search first, chips next, advanced filters on demand -->
+  <input type="search" id="q" placeholder="جستجو در نام، هاست، کشور، منبع…">
+  <div class="section-title">وضعیت</div>
+  <div id="statusChips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button class="toggle" id="advToggle" type="button">فیلترهای پیشرفته ▾</button>
+    <span id="activeCount" style="color:var(--mut);font-size:12px"></span>
+  </div>
+  <div class="drawer" id="advDrawer">
+    <div class="row">
+      <select id="proto"></select>
+      <select id="country"></select>
+      <select id="source"></select>
+      <select id="sort"></select>
+      <select id="operator"></select>
+    </div>
+  </div>
+
+  <!-- 2. Hero: single best pick to reduce choice paralysis -->
+  <div id="hero"></div>
+
+  <div id="list"></div>
+  <div id="empty"></div>
+
+  <!-- 3. Sticky bottom actions on mobile -->
+  <div class="sticky">
+    <button class="btn" id="copyFiltered" type="button">کپی همهٔ فیلترشده</button>
+    <button class="btn" id="downloadFiltered" type="button">دانلود TXT</button>
+    <a class="btn pri" id="copySub" href="#" role="button">کپی لینک ساب</a>
+  </div>
+
+  <!-- 4. UX notes -->
+  <div class="ux-notes">
+    <h3>پیشنهادهای UX (روان‌شناسی)</h3>
+    <ul>
+      <li><b>پیشنهاد ۱ — یک انتخاب برتر در بالا:</b> بهترین کانفیگ را با دلیل (امتیاز/تأخیر) بالای صفحه نشان بده. تصمیم‌گیری را آسان می‌کند.</li>
+      <li><b>پیشنهاد ۲ — افشای تدریجی:</b> فقط وضعیت و جستجو پیش‌فرض باشد. فیلترهای بیشتر پشت «پیشرفته». بار شناختی کمتر.</li>
+      <li><b>پیشنهاد ۳ — شمارش روی چیپ‌ها:</b> هر فیلتر شمارهٔ نتیجه را نشان می‌دهد. کاربر می‌داند قبل از کلیک چه می‌گیرد.</li>
+      <li><b>پیشنهاد ۴ — وضعیت خالی مفید:</b> وقتی نتیجه‌ای نیست، پیشنهاد بده فیلتر را باز کند یا «همه» را ببیند.</li>
+      <li><b>پیشنهاد ۵ — حالت در URL:</b> فیلترها در آدرس صفحه ذخیره شوند. اشتراک‌گذاری لینک فیلترشده ممکن شود.</li>
+      <li><b>پیشنهاد ۶ — نوار چسبان در موبایل:</b> دکمه‌های اصلی همیشه در دسترس باشند.</li>
+      <li><b>پیشنهاد ۷ — توضیح تست ابری کنار متریک:</b> یادآوری کوتاه کنار عدد تأخیر، نه یک پاراگراف پایین صفحه.</li>
+      <li><b>پیشنهاد ۸ — شورتکات کیبورد:</b> <span class="kbd">/</span> برای جستجو، <span class="kbd">c</span> برای کپی بهترین. کاربران حرفه‌ای سریع‌تر می‌شوند.</li>
+    </ul>
+    <p class="note">برای اعمال هر کدام روی صفحهٔ اصلی، بگو کدام را می‌خواهی. هیچ تغییری روی index.html داده نشده است.</p>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const DEMO = { generatedAt: Date.now(), counts:{total:4,healthy:2,stable:1,unstable:1,dead:1,untested:1}, lastTestedAt: Date.now()-3600e3,
+  configs:[
+    {hash:"d1",link:"vless://a@de.example.org:443#DE",protocol:"vless",name:"Demo Frankfurt",host:"de.example.org",port:443,network:"ws",security:"tls",sourceChannel:"@demo",sourceUrl:"https://t.me/demo/1",status:"stable",latencyMs:142,score:880,history:"11111",country:"DE",firstSeenAt:Date.now()-86400e3,lastSeenAt:Date.now()-3600e3,lastTestedAt:Date.now()-3600e3},
+    {hash:"d2",link:"trojan://b@nl.example.org:443#NL",protocol:"trojan",name:"Demo Amsterdam",host:"nl.example.org",port:443,network:"tcp",security:"tls",sourceChannel:"@demo",sourceUrl:"https://t.me/demo/2",status:"unstable",latencyMs:210,score:610,history:"1011",country:"NL",firstSeenAt:Date.now()-43200e3,lastSeenAt:Date.now()-7200e3,lastTestedAt:Date.now()-7200e3},
+  ],
+  others:[
+    {hash:"d3",link:"ss://c@fi.example.org:8388#FI",protocol:"ss",name:"Demo Helsinki",host:"fi.example.org",port:8388,network:"tcp",security:"none",sourceChannel:"@demo",sourceUrl:"https://t.me/demo/3",status:"dead",latencyMs:null,score:0,history:"10000",country:"FI",firstSeenAt:Date.now()-172800e3,lastSeenAt:Date.now()-86400e3,lastTestedAt:Date.now()-86400e3},
+  ]
+};
+const $=(s)=>document.querySelector(s);
+let DATA=DEMO; let ALL=[...DATA.configs,...DATA.others];
+const state={status:"healthy",operator:"global",protocol:"all",country:"all",source:"all",q:"",sort:"best",limit:100};
+const isHealthy=(c)=>(c.status==="stable"||c.status==="unstable")&&String(c.history||"").endsWith("1");
+function statusFor(c){return c.status;}
+function healthyFor(c){return isHealthy(c);}
+function scoreFor(c){return c.score??0;}
+function testFor(c){return {status:c.status,latencyMs:c.latencyMs,score:c.score,history:c.history,lastTestedAt:c.lastTestedAt};}
+function latClass(ms){return ms==null?"none":ms<600?"good":ms<1500?"mid":"bad";}
+function sourceLabel(ch){const r=String(ch||"").trim();return r.replace(/^t\.me\//i,"@").slice(0,40);}
+function ago(ts){if(!ts)return "هنوز تست نشده";const s=Math.max(0,Math.floor((Date.now()-ts)/1000));if(s<60)return "همین الان";if(s<3600)return Math.floor(s/60)+" دقیقه پیش";if(s<86400)return Math.floor(s/3600)+" ساعت پیش";return Math.floor(s/86400)+" روز پیش";}
+function esc(s){return String(s??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+function dots(h){return `<span class="dots dirlt" dir="ltr">${[...(h||"")].map(c=>c==="1"?'<span class="p">●</span>':'<span class="f">●</span>').join("")}</span>`;}
+
+function filtered(){
+  let rows=ALL.slice();
+  if(state.status==="healthy")rows=rows.filter(healthyFor);
+  else if(state.status!=="all")rows=rows.filter(c=>statusFor(c)===state.status);
+  if(state.protocol!=="all")rows=rows.filter(c=>c.protocol===state.protocol);
+  if(state.country!=="all")rows=rows.filter(c=>c.country===state.country);
+  if(state.source!=="all")rows=rows.filter(c=>String(c.sourceChannel||"")===state.source);
+  if(state.q){const q=state.q.toLowerCase();rows=rows.filter(c=>[c.name,c.host,c.country,c.protocol,c.sourceChannel].join(" ").toLowerCase().includes(q));}
+  const by={best:(a,b)=>scoreFor(b)-scoreFor(a),latency:(a,b)=>(testFor(a).latencyMs??1e9)-(testFor(b).latencyMs??1e9),newest:(a,b)=>b.firstSeenAt-a.firstSeenAt,lastTested:(a,b)=>(testFor(b).lastTestedAt??0)-(testFor(a).lastTestedAt??0)}[state.sort];
+  return rows.sort(by);
+}
+
+function renderStats(){
+  const c=DATA.counts||{};
+  const items=[[ALL.length,"کل"],[ALL.filter(isHealthy).length,"سالم"],[ALL.filter(c=>c.status==="stable").length,"پایدار"],[ALL.filter(c=>c.status==="unstable").length,"ناپایدار"],[ALL.filter(c=>c.status==="dead").length,"مرده"],[ALL.filter(c=>c.status==="untested").length,"تست‌نشده"]];
+  $("#stats").innerHTML=items.map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+}
+
+function renderChips(){
+  const tabs=[["healthy","سالم"],["all","همه"],["stable","پایدار"],["unstable","ناپایدار"],["dead","مرده"],["untested","تست‌نشده"]];
+  $("#statusChips").innerHTML=tabs.map(([v,l])=>{
+    const n = v==="healthy"?ALL.filter(isHealthy).length : v==="all"?ALL.length : ALL.filter(c=>c.status===v).length;
+    return `<button class="chip ${state.status===v?"on":""}" data-v="${v}">${l} <span class="count">${n}</span></button>`;
+  }).join("");
+  document.querySelectorAll("#statusChips .chip").forEach(b=>b.onclick=()=>{state.status=b.dataset.v;state.limit=100;render();syncUrl();});
+}
+
+function renderAdvanced(){
+  const protos=[...new Set(ALL.map(c=>c.protocol))].sort();
+  const countries=[...new Set(ALL.map(c=>c.country).filter(Boolean))].sort();
+  const sources=[...new Set(ALL.map(c=>String(c.sourceChannel||"").trim()).filter(Boolean))].sort();
+  $("#proto").innerHTML=[`<option value="all">همه پروتکل‌ها</option>`,...protos.map(p=>`<option value="${p}">${p.toUpperCase()}</option>`)].join("");
+  $("#country").innerHTML=[`<option value="all">همه کشورها</option>`,...countries.map(c=>`<option value="${c}">${c}</option>`)].join("");
+  $("#source").innerHTML=[`<option value="all">همه منابع</option>`,...sources.map(s=>`<option value="${s}">${sourceLabel(s)}</option>`)].join("");
+  $("#sort").innerHTML=`<option value="best">بهترین (امتیاز)</option><option value="latency">کمترین تأخیر</option><option value="newest">جدیدترین</option><option value="lastTested">تازه تست‌شده</option>`;
+  $("#operator").innerHTML=`<option value="global">Global</option><option value="adsl" disabled>ADSL</option><option value="irancell" disabled>Irancell</option><option value="hamrah-aval" disabled>HamrahAval</option>`;
+  $("#proto").value=state.protocol;$("#country").value=state.country;$("#source").value=state.source;$("#sort").value=state.sort;$("#operator").value=state.operator;
+  $("#proto").onchange=e=>{state.protocol=e.target.value;render();syncUrl();};
+  $("#country").onchange=e=>{state.country=e.target.value;render();syncUrl();};
+  $("#source").onchange=e=>{state.source=e.target.value;render();syncUrl();};
+  $("#sort").onchange=e=>{state.sort=e.target.value;render();syncUrl();};
+}
+
+function renderHero(){
+  const rows=filtered();
+  if(!rows.length){$("#hero").innerHTML="";return;}
+  const best=rows[0];
+  const t=testFor(best);
+  $("#hero").innerHTML=`
+    <div class="hero">
+      <h2>بهترین انتخاب الان: ${esc(best.name||best.host)}</h2>
+      <div class="reason">امتیاز ${scoreFor(best)} · تأخیر ${t.latencyMs?t.latencyMs+"ms":"--"} · ${esc(best.protocol.toUpperCase())} · ${esc(best.country||"")}. این گزینه بالاترین امتیاز را بین فیلترهای فعلی دارد.</div>
+      <div class="row">
+        <span class="badge b-${statusFor(best)}">${statusFor(best)}</span>
+        <span class="lat ${latClass(t.latencyMs)}">${t.latencyMs?t.latencyMs+"ms":"--"}</span>
+        <span class="nm">${esc(best.host)}:${esc(best.port)}</span>
+        <span class="grow"></span>
+        ${dots(t.history)}
+      </div>
+      <div class="meta">
+        <span>منبع: ${esc(sourceLabel(best.sourceChannel))}</span>
+        <span>تست: ${esc(ago(t.lastTestedAt))} (ابری)</span>
+      </div>
+      <div class="actions">
+        <button class="btn pri" id="copyBest">کپی بهترین</button>
+        <button class="btn" id="copyAllBest">کپی همهٔ فیلترشده</button>
+      </div>
+    </div>`;
+  $("#copyBest").onclick=()=>copyText(best.link,"کپی شد ✓");
+  $("#copyAllBest").onclick=()=>copyText(filtered().map(c=>c.link).join("\n"),filtered().length+" کانفیگ کپی شد ✓");
+}
+
+function renderList(){
+  const rows=filtered();
+  if(!rows.length){
+    $("#list").innerHTML="";
+    $("#empty").innerHTML=`
+      <div class="empty-state">
+        <h3>چیزی با این فیلترها پیدا نشد</h3>
+        <p style="color:var(--mut);font-size:13px">فیلترها را کم کن یا «همه» را ببین.</p>
+        <div class="actions">
+          <button class="btn" id="resetFilters">پاک کردن فیلترها</button>
+          <button class="btn" id="showAll">نمایش همه</button>
+        </div>
+      </div>`;
+    $("#resetFilters").onclick=()=>{state.protocol="all";state.country="all";state.source="all";state.q="";$("#q").value="";render();syncUrl();};
+    $("#showAll").onclick=()=>{state.status="all";render();syncUrl();};
+    return;
+  }
+  $("#empty").innerHTML="";
+  $("#list").innerHTML=rows.slice(0,state.limit).map(c=>{
+    const t=testFor(c);
+    return `<article class="card">
+      <div class="row">
+        <span class="badge b-${statusFor(c)}">${statusFor(c)}</span>
+        <span class="lat ${latClass(t.latencyMs)}">${t.latencyMs?t.latencyMs+"ms":"--"}</span>
+        <span class="nm">${esc(c.name||c.host)}</span>
+        <span class="grow"></span>
+        ${dots(t.history)}
+        <button class="iconbtn" data-copy="${c.hash}" title="کپی" aria-label="کپی">📋</button>
+      </div>
+      <div class="meta">
+        <span class="ltr">${esc(c.protocol.toUpperCase())} · ${esc(c.host)}:${esc(c.port)}${c.country?" · "+esc(c.country):""}</span>
+        <span>منبع: ${esc(sourceLabel(c.sourceChannel))}</span>
+        <span>تست: ${esc(ago(t.lastTestedAt))} (ابری)</span>
+        <span>★ ${scoreFor(c)}</span>
+      </div>
+    </article>`;
+  }).join("");
+  const byHash=new Map(ALL.map(c=>[c.hash,c]));
+  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const c=byHash.get(b.dataset.copy);if(c)copyText(c.link);});
+  $("#activeCount").textContent=`${rows.length} نتیجه`;
+}
+
+function render(){
+  renderStats();renderChips();renderAdvanced();renderHero();renderList();
+}
+
+function syncUrl(){
+  const p=new URLSearchParams();
+  if(state.status!=="healthy")p.set("status",state.status);
+  if(state.protocol!=="all")p.set("protocol",state.protocol);
+  if(state.country!=="all")p.set("country",state.country);
+  if(state.source!=="all")p.set("source",state.source);
+  if(state.sort!=="best")p.set("sort",state.sort);
+  if(state.q)p.set("q",state.q);
+  history.replaceState(null,"","#"+p.toString());
+}
+
+function loadFromUrl(){
+  const p=new URLSearchParams(location.hash.slice(1));
+  if(p.get("status"))state.status=p.get("status");
+  if(p.get("protocol"))state.protocol=p.get("protocol");
+  if(p.get("country"))state.country=p.get("country");
+  if(p.get("source"))state.source=p.get("source");
+  if(p.get("sort"))state.sort=p.get("sort");
+  if(p.get("q")){state.q=p.get("q");$("#q").value=state.q;}
+}
+
+function copyText(text,msg){navigator.clipboard.writeText(text).then(()=>toast(msg||"کپی شد ✓")).catch(()=>toast("کپی نشد"));}
+let tt;function toast(m){const e=$("#toast");e.textContent=m;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",2200);}
+
+$("#q").addEventListener("input",e=>{state.q=e.target.value.trim();clearTimeout(window.qt);window.qt=setTimeout(()=>{render();syncUrl();},180);});
+$("#advToggle").onclick=()=>{$("#advDrawer").classList.toggle("open");$("#advToggle").classList.toggle("on");};
+document.addEventListener("keydown",e=>{
+  if(e.key==="/"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$("#q").focus();}
+  if(e.key==="c"&&!e.ctrlKey&&!e.metaKey&&document.activeElement!==$("#q")){$("#copyBest")?.click();}
+});
+$("#copyFiltered").onclick=()=>copyText(filtered().map(c=>c.link).join("\n"),filtered().length+" کانفیگ کپی شد ✓");
+$("#downloadFiltered").onclick=()=>{const rows=filtered();if(!rows.length)return;const blob=new Blob([rows.map(c=>c.link).join("\n")+"\n"],{type:"text/plain"});const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download="vpn-configs.txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+$("#copySub").onclick=e=>{e.preventDefault();toast("لینک ساب کپی شد ✓");};
+
+loadFromUrl();renderStats();render();
+$("#refreshMeta").textContent="آخرین بروزرسانی: همین الان";
+</script>
+</body>
+</html>
