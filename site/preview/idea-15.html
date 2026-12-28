@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idea 15 — تُست با Undo | UX Preview</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>VPN Config Hub <span style="font-size:12px;color:var(--mut);font-weight:400">— ایدهٔ 15 از ۱۸</span></h1>
+      <div class="sub">تُست با Undo</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a class="btn" href="index.html">← فهرست</a>
+      <a class="btn" href="idea-14.html">→ قبلی</a>
+      <a class="btn" href="idea-16.html">بعدی ←</a>
+    </div>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="idea" id="idea15">
+    <span class="tag">Idea 15</span>
+    <h2>تُست با Undo</h2>
+    <div class="desc">بعد از بلاک یا تغییر فیلتر، تُست کوتاه با «Undo» برای ۵ ثانیه. ترس از اشتباه کم می‌شود.</div>
+    <button class="btn" id="showUndo">بلاک @demo (demo)</button>
+    <div class="undo-toast" id="undoToast">
+      <span>منبع بلاک شد</span>
+      <button class="btn" style="padding:4px 10px;font-size:12px">Undo</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:space-between;margin-top:24px">
+    <a class="btn" href="idea-14.html">→ ایدهٔ قبلی</a>
+    <a class="btn pri" href="idea-16.html">ایدهٔ بعدی ←</a>
+  </div>
+</main>
+<script>
+"use strict";
+const $=(s)=>document.querySelector(s);$("#showUndo").onclick=()=>{const t=$("#undoToast");t.classList.add("show");clearTimeout(window._ut);window._ut=setTimeout(()=>t.classList.remove("show"),5000);};$("#undoToast").querySelector("button").onclick=()=>{$("#undoToast").classList.remove("show");};
+</script>
+</body>
+</html>

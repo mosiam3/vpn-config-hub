@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idea 1 — بهترین انتخاب (Hero card) | UX Preview</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>VPN Config Hub <span style="font-size:12px;color:var(--mut);font-weight:400">— ایدهٔ 1 از ۱۸</span></h1>
+      <div class="sub">بهترین انتخاب (Hero card)</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a class="btn" href="index.html">← فهرست</a>
+      
+      <a class="btn" href="idea-02.html">بعدی ←</a>
+    </div>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="idea" id="idea1">
+    <span class="tag">Idea 1</span>
+    <h2>بهترین انتخاب (Hero card)</h2>
+    <div class="desc">یک کارت بزرگ در بالا با بهترین کانفیگ برای فیلترهای فعلی. تأخیر، اپراتور، کشور و دکمهٔ «استفاده». بقیهٔ کانفیگ‌ها پایین‌تر.</div>
+    <div id="hero1"></div>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:space-between;margin-top:24px">
+    <span></span>
+    <a class="btn pri" href="idea-02.html">ایدهٔ بعدی ←</a>
+  </div>
+</main>
+<script>
+"use strict";
+const ALL=[{hash:"d1",name:"Demo Frankfurt",host:"de.example.org",port:443,protocol:"vless",status:"stable",latencyMs:142,score:880,history:"11111",country:"DE",sourceChannel:"@demo"},{hash:"d2",name:"Demo Amsterdam",host:"nl.example.org",port:443,protocol:"trojan",status:"unstable",latencyMs:210,score:610,history:"1011",country:"NL",sourceChannel:"@demo"}];const $=(s)=>document.querySelector(s);const latClass=(ms)=>ms==null?"none":ms<600?"good":ms<1500?"mid":"bad";(function(){const best=ALL.slice().sort((a,b)=>b.score-a.score)[0];$("#hero1").innerHTML='<div class="hero"><h2>بهترین انتخاب الان: '+best.name+'</h2><div class="reason">امتیاز '+best.score+' · تأخیر '+best.latencyMs+'ms · '+best.protocol.toUpperCase()+' · '+best.country+'. این گزینه بالاترین امتیاز را بین فیلترهای فعلی دارد.</div><div class="row"><span class="badge b-'+best.status+'">'+best.status+'</span><span class="lat '+latClass(best.latencyMs)+'">'+best.latencyMs+'ms</span><span class="nm">'+best.host+':'+best.port+'</span><span class="grow"></span></div><div class="meta"><span>منبع: @demo</span><span>تست: ۱ ساعت پیش (ابری)</span></div><div class="actions"><button class="btn pri">کپی بهترین</button><button class="btn">کپی همهٔ فیلترشده</button></div></div>';})();
+</script>
+</body>
+</html>

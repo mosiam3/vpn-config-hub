@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idea 2 — چیپ‌های فیلتر با شمارش | UX Preview</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>VPN Config Hub <span style="font-size:12px;color:var(--mut);font-weight:400">— ایدهٔ 2 از ۱۸</span></h1>
+      <div class="sub">چیپ‌های فیلتر با شمارش</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a class="btn" href="index.html">← فهرست</a>
+      <a class="btn" href="idea-01.html">→ قبلی</a>
+      <a class="btn" href="idea-03.html">بعدی ←</a>
+    </div>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="idea" id="idea2">
+    <span class="tag">Idea 2</span>
+    <h2>چیپ‌های فیلتر با شمارش</h2>
+    <div class="desc">فیلترها به صورت چیپ (همه، سالم، کند، مرده). هر چیپ شمارهٔ نتیجه را نشان می‌دهد. تپ روی چیپ لیست را فیلتر می‌کند. بدون دراپ‌داون طولانی.</div>
+    <div id="statusChips2" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:space-between;margin-top:24px">
+    <a class="btn" href="idea-01.html">→ ایدهٔ قبلی</a>
+    <a class="btn pri" href="idea-03.html">ایدهٔ بعدی ←</a>
+  </div>
+</main>
+<script>
+"use strict";
+const $=(s)=>document.querySelector(s);(function(){const tabs=[["healthy","سالم"],["all","همه"],["stable","پایدار"],["unstable","ناپایدار"],["dead","مرده"],["untested","تست‌نشده"]];const counts={"healthy":2,"all":2,"stable":1,"unstable":1,"dead":0,"untested":0};$("#statusChips2").innerHTML=tabs.map(([v,l])=>'<button class="chip '+(v==="healthy"?"on":"")+'">'+l+' <span class="count">'+counts[v]+'</span></button>').join("");})();
+</script>
+</body>
+</html>
