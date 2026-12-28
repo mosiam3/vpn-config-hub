@@ -58,4 +58,5 @@ jobs:
           fi
 
           echo "Overdue. Dispatching $TARGET on main."
-          gh workflow run "$TARGET" --ref main
+          gh workflow run "$TARGET" --repo "$GITHUB_REPOSITORY" --ref main
+          echo "Dispatched."
