@@ -104,6 +104,7 @@
   .sub-action{display:inline-flex;align-items:center;gap:9px;max-width:100%;text-decoration:none}
   .sub-action code{max-width:min(45vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-size:11px;direction:ltr}
   .sub-action[aria-disabled=true]{opacity:.45;pointer-events:none}
+  .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .card{transition:border-color .15s,transform .15s}
   .card:hover{border-color:#33466e;transform:translateY(-1px)}
@@ -285,19 +286,22 @@ function subBase() {
   return "https://raw.githubusercontent.com/YOURNAME/YOURREPO/feeds/";
 }
 function categorySubscriptionUrl() {
-  const bucket = state.status;
-  const matches = ALL.filter((c) =>
-    (bucket === "all" || (bucket === "healthy" ? isHealthy(c) : c.status === bucket)) &&
-    (state.protocol === "all" || c.protocol === state.protocol) &&
-    (state.country === "all" || c.country?.toLowerCase() === state.country.toLowerCase()),
-  );
-  if (!matches.length) return null;
-  const key = [
-    bucket,
-    ...(state.protocol === "all" ? [] : [`protocol-${state.protocol}`]),
-    ...(state.country === "all" ? [] : [`country-${state.country.toLowerCase()}`]),
-  ].join("-").replace(/[^a-z0-9-]/g, "");
-  return `${subBase()}sub/category/${key}.base64.txt`;
+  if (!filtered().length) return null;
+  if (!state.q && state.sort === "best" && state.status !== "all") {
+    const key = [
+      state.status,
+      ...(state.protocol === "all" ? [] : [`protocol-${state.protocol}`]),
+      ...(state.country === "all" ? [] : [`country-${state.country.toLowerCase()}`]),
+    ].join("-").replace(/[^a-z0-9-]/g, "");
+    return `${subBase()}sub/category/${key}.base64.txt`;
+  }
+  const url = new URL("api/subscription", subBase());
+  url.searchParams.set("status", state.status);
+  url.searchParams.set("protocol", state.protocol);
+  url.searchParams.set("country", state.country);
+  url.searchParams.set("sort", state.sort);
+  if (state.q) url.searchParams.set("q", state.q);
+  return url.toString();
 }
 
 function flagEmoji(country) {
@@ -488,6 +492,8 @@ function render() {
     $("#copyFiltered").disabled = true;
     $("#downloadFiltered").disabled = true;
     $("#copySub").setAttribute("aria-disabled", "true");
+    $("#hiddifyBtn").href = "#";
+    $("#hiddifyBtn").setAttribute("aria-disabled", "true");
     return;
   }
   const rows = filtered();
@@ -520,7 +526,9 @@ function render() {
   subAction.href = subUrl || "#";
   subAction.setAttribute("aria-disabled", String(!subUrl));
   subAction.title = subUrl ? t("copySub") : t("noSubscription");
-  $("#hiddifyBtn").href = "hiddify://import/" + encodeURIComponent(subUrl || `${subBase()}sub/base64.txt`) + "#VPN%20Config%20Hub";
+  const hiddifyAction = $("#hiddifyBtn");
+  hiddifyAction.href = subUrl ? "hiddify://import/" + encodeURIComponent(subUrl) + "#VPN%20Config%20Hub" : "#";
+  hiddifyAction.setAttribute("aria-disabled", String(!subUrl));
   const copyButton = $("#copyFiltered");
   copyButton.title = t("copyFiltered");
   copyButton.setAttribute("aria-label", t("copyFiltered"));
@@ -565,7 +573,11 @@ async function load() {
 
 $("#langBtn").onclick = () => { lang = lang === "fa" ? "en" : "fa"; localStorage.setItem("hub-lang", lang); applyLang(); };
 let qTimer;
-$("#q").addEventListener("input", (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value.trim(); state.limit = PAGE; render(); }, 180); });
+$("#q").addEventListener("input", (e) => {
+  state.q = e.target.value.trim();
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => { state.limit = PAGE; render(); }, 180);
+});
 $("#moreBtn").onclick = () => { state.limit += PAGE; render(); };
 $("#copyFiltered").onclick = () => {
   const rows = filtered();
