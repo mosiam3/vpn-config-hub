@@ -1,0 +1,61 @@
+name: Keep configs fresh
+
+# GitHub treats the `schedule` trigger as best-effort: it can delay a run or
+# drop it completely. This workflow is the backup timer. It runs every 5
+# minutes, looks at the newest Collect-and-test run, and starts a new one when
+# the last run finished more than MAX_AGE_MINUTES ago.
+#
+# Why this stays cheap: the repo is public, so standard runner minutes are free
+# and unmetered. A normal Collect-and-test run takes about 1.5 minutes, and this
+# workflow dispatches at most once per MAX_AGE_MINUTES, so it adds nothing close
+# to any limit. `workflow_dispatch` events made with GITHUB_TOKEN are allowed to
+# start workflows (unlike push events made with GITHUB_TOKEN).
+
+on:
+  schedule:
+    - cron: "*/5 * * * *" # the shortest interval GitHub allows
+  workflow_dispatch:
+
+permissions:
+  actions: write # needed to dispatch the collect workflow
+  contents: read
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MAX_AGE_MINUTES: "20"
+      TARGET: collect-and-test.yml
+    steps:
+      - name: Dispatch the collector when it is overdue
+        run: |
+          set -euo pipefail
+          API="repos/${GITHUB_REPOSITORY}/actions/workflows/${TARGET}/runs?per_page=30"
+
+          active=$(gh api "$API" --jq '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued")] | length')
+          if [ "$active" != "0" ]; then
+            echo "A Collect-and-test run is already running or queued. Nothing to do."
+            exit 0
+          fi
+
+          last=$(gh api "$API" --jq '[.workflow_runs[] | select(.status == "completed") | .updated_at] | first // ""')
+          if [ -z "$last" ]; then
+            age=99999
+          else
+            age=$(( ( $(date -u +%s) - $(date -u -d "$last" +%s) ) / 60 ))
+          fi
+
+          echo "Last completed run: ${last:-none} (${age} min ago)"
+          if [ "$age" -lt "$MAX_AGE_MINUTES" ]; then
+            echo "Feeds are fresh enough. Nothing to do."
+            exit 0
+          fi
+
+          echo "Overdue. Dispatching $TARGET on main."
+          gh workflow run "$TARGET" --ref main
