@@ -16,7 +16,8 @@
   .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
   h1{margin:0;font-size:22px}
   .sub{color:var(--mut);font-size:13px;margin-top:4px}
-  .langbtn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+  .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .top-actions #refreshMeta{margin:0}
   .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
   .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}
   .stat b{font-size:20px;display:block}
@@ -81,9 +82,7 @@
   @media(prefers-reduced-motion:reduce){.skeleton::after{animation:none;transform:none;background:#ffffff0d}}
   .ltr{direction:ltr;unicode-bidi:isolate}
   #refreshMeta{color:var(--mut);font-size:12px;margin-top:8px}
-  .refresh-row{display:flex;align-items:center;gap:10px;margin-top:12px}
-  .refresh-row #refreshMeta{margin:0}
-  .toolbar{display:grid;grid-template-columns:minmax(180px,1fr) repeat(4,minmax(130px,auto));align-items:stretch}
+  .toolbar{display:grid;grid-template-columns:minmax(200px,1.6fr) repeat(5,minmax(120px,1fr));align-items:stretch}
   input[type=search]{min-width:0;width:100%}
   .dropdown{position:relative;min-width:0}
   .dropdown-trigger{width:100%;height:100%;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer;text-align:start}
@@ -91,9 +90,9 @@
   .dropdown-trigger:hover,.dropdown.open .dropdown-trigger{border-color:var(--blu)}
   .dropdown-trigger svg{width:16px;height:16px;flex:none;color:var(--mut);transition:transform .15s}
   .dropdown.open .dropdown-trigger svg{transform:rotate(180deg)}
-  .dropdown-menu{position:absolute;z-index:10;top:calc(100% + 6px);inset-inline-start:0;width:max(100%,220px);max-width:min(320px,calc(100vw - 32px));max-height:290px;overflow:auto;background:#111a2e;border:1px solid #33466e;border-radius:12px;padding:6px;box-shadow:0 16px 36px #0008}
+  .dropdown-menu{position:absolute;z-index:10;top:calc(100% + 6px);inset-inline-start:0;width:max(100%,220px);max-width:min(340px,calc(100vw - 32px));overflow:visible;background:#111a2e;border:1px solid #33466e;border-radius:12px;padding:6px;box-shadow:0 16px 36px #0008}
   .dropdown-menu[hidden]{display:none}
-  .dropdown-options{max-height:238px;overflow:auto;overscroll-behavior:contain}
+  .dropdown-options{max-height:300px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
   .dropdown-option{display:flex;width:100%;align-items:center;gap:9px;padding:9px 10px;background:transparent;color:var(--txt);border:0;border-radius:8px;text-align:start;font:inherit;cursor:pointer}
   .dropdown-option:hover,.dropdown-option[aria-selected=true]{background:var(--panel2)}
   .dropdown-option[aria-selected=true]{color:var(--grn);font-weight:700}
@@ -101,8 +100,9 @@
   .dropdown-option:disabled:hover{background:transparent}
   .dropdown-option-label{display:flex;flex-direction:column;gap:2px}
   .dropdown-option-hint{color:var(--mut);font-size:11px;font-weight:400}
-  .dropdown-search{width:100%;margin:0 0 6px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#0b1220;color:var(--txt);font:inherit}
-  .actions{align-items:center}
+  .actions{align-items:center;justify-content:space-between;gap:12px}
+  .actions-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .actions-group.end{margin-inline-start:auto;justify-content:flex-end}
   .icon-action{width:42px;height:42px;display:inline-grid;place-items:center;flex:none;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:11px;cursor:pointer}
   .icon-action svg{width:18px;height:18px}
   .download-action svg{width:21px;height:21px}
@@ -125,10 +125,12 @@
     .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .stat{min-width:0;padding:9px 10px}
     .stat b{font-size:18px}
-    .actions{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px}
+    .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+    .actions-group{flex-wrap:nowrap}
+    .actions-group.end{margin-inline-start:0}
     .sub-action{justify-content:center;min-width:0;padding-inline:10px}
     .sub-action code{display:none}
-    #hiddifyBtn{grid-column:2/4;text-align:center}
+    #hiddifyBtn{grid-column:auto;text-align:center}
     .tabs{flex-wrap:nowrap;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
     .tab{white-space:nowrap}
     .dropdown-menu{position:fixed;inset-inline:14px;top:50%;transform:translateY(-50%);width:auto;max-width:none;max-height:72vh;padding:8px;box-shadow:0 18px 48px #000b}
@@ -141,9 +143,9 @@
   @media(max-width:420px){
     h1{font-size:20px}
     .sub{font-size:12px}
-    .actions{grid-template-columns:42px minmax(0,1fr) minmax(0,1fr)}
+    .actions{grid-template-columns:minmax(0,1fr)}
     .sub-action{font-size:12px;padding:9px 7px}
-    #hiddifyBtn{grid-column:1/-1}
+    #hiddifyBtn{grid-column:auto}
     .tabs{margin-inline:-4px}
     .tab{padding:7px 12px}
     .row .badge{order:0}
@@ -162,36 +164,40 @@
       <h1 data-i18n="title">VPN Config Hub</h1>
       <div class="sub" data-i18n="subtitle">کانفیگ‌های جمع‌آوری‌شده از تلگرام، تست‌شده با Xray واقعی در دیتاسنتر — مرده‌ها و فیک‌ها حذف شده‌اند</div>
     </div>
-    <button class="langbtn" id="langBtn">EN</button>
+    <div class="top-actions">
+      <span id="refreshMeta"></span>
+      <button class="icon-action" id="refreshData" type="button" title="Refresh data" aria-label="Refresh data">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+      </button>
+    </div>
   </div>
   <div class="stats" id="stats"></div>
-  <div class="refresh-row">
-    <span id="refreshMeta"></span>
-    <button class="icon-action" id="refreshData" type="button" title="Refresh data" aria-label="Refresh data">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
-    </button>
-  </div>
   <div class="banner" id="demoBanner" data-i18n="demo">حالت نمایشی: data.json پیدا نشد و داده نمونه نشان داده می‌شود. این لینک‌ها واقعی نیستند.</div>
 
   <div class="tabs" id="statusTabs"></div>
   <div class="toolbar">
-    <input type="search" id="q" data-i18n-ph="search" placeholder="جستجو در نام، هاست، کشور…">
+    <input type="search" id="q" placeholder="جستجو در نام، هاست، کشور، منبع…">
     <div class="dropdown" id="operatorDropdown"></div>
     <div class="dropdown" id="protocolDropdown"></div>
     <div class="dropdown" id="countryDropdown"></div>
+    <div class="dropdown" id="sourceDropdown"></div>
     <div class="dropdown" id="sortDropdown"></div>
   </div>
   <div class="actions">
+    <div class="actions-group">
     <button class="icon-action" id="copyFiltered" type="button" title="Copy all filtered configs" aria-label="Copy all filtered configs">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
     </button>
     <button class="icon-action download-action" id="downloadFiltered" type="button" title="Download filtered configs as TXT" aria-label="Download filtered configs as TXT">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3.75h8l4 4v11.5a1.75 1.75 0 0 1-1.75 1.75h-8.5A1.75 1.75 0 0 1 6 19.25z"/><path d="M14 3.75v4h4M9 11h6M9 14h3"/><path d="M17.5 15.5v5m-2-2 2 2 2-2" stroke-width="2"/></svg>
     </button>
-    <a class="btn sub-action" id="copySub" href="#" role="button">
-      <span data-i18n="copySub">کپی لینک ساب</span>
-    </a>
-    <a class="btn" id="hiddifyBtn" style="text-decoration:none" data-i18n="addHiddify">افزودن به Hiddify</a>
+    </div>
+    <div class="actions-group end">
+      <a class="btn sub-action" id="copySub" href="#" role="button">
+        <span data-i18n="copySub">کپی لینک ساب</span>
+      </a>
+      <a class="btn" id="hiddifyBtn" style="text-decoration:none" data-i18n="addHiddify">افزودن به Hiddify</a>
+    </div>
   </div>
   <p class="note" id="measurementNote" data-i18n="cloudNote">تأخیر نمایش‌داده‌شده روی تست ابری (دیتاسنتر خارج از ایران) است: فقط مرده/فیک بودن را مشخص می‌کند و اتصال روی اپراتور شما را تضمین نمی‌کند. برای عدد واقعی اینترنت خودتان، سابسکریپشن را در v2rayN/v2rayNG ایمپورت کنید، «تست تأخیر واقعی» (در v2rayN کلید Ctrl+R) بزنید و بر اساس Delay مرتب کنید.</p>
 </div></header>
@@ -227,7 +233,7 @@ const I18N = {
     operator:"اپراتور", operatorGlobal:"Global", operatorGlobalHint:"بر اساس تست از خارج ایران", operatorAdsl:"تست داخلی به‌زودی",
     operatorIrancell:"ایرانسل · تست داخلی به‌زودی", operatorHamrahAval:"همراه اول · تست داخلی به‌زودی",
     operatorMeasuredHint:"وضعیت و تأخیر بر اساس تست‌های همین اپراتور است",
-    protoAll:"همه پروتکل‌ها", countryAll:"همه کشورها", copied:"کپی شد ✓", copiedN:(n)=>`${n} کانفیگ کپی شد ✓`,
+    protoAll:"همه پروتکل‌ها", countryAll:"همه کشورها", sourceAll:"همه منابع", copied:"کپی شد ✓", copiedN:(n)=>`${n} کانفیگ کپی شد ✓`,
     subCopied:"لینک سابسکریپشن کپی شد ✓", copySub:"کپی لینک ساب", source:"منبع", tested:"آخرین تست ابری", never:"هنوز تست نشده",
     agoMin:(n)=>`${n} دقیقه پیش`, agoHr:(n)=>`${n} ساعت پیش`, agoDay:(n)=>`${n} روز پیش`, agoNow:"همین الان",
     agoSeconds:(n)=>`${n} ثانیه پیش`, updated:(d)=>`آخرین بروزرسانی فید: ${d}`,
@@ -257,7 +263,7 @@ const I18N = {
     customV2rayN:"Download custom v2rayN for Windows (one-at-a-time real ping)" }
 };
 
-let lang = localStorage.getItem("hub-lang") || "fa";
+const lang = "fa";
 const t = (k) => I18N[lang][k];
 const T = (k, ...a) => (typeof I18N[lang][k] === "function" ? I18N[lang][k](...a) : I18N[lang][k]);
 
@@ -278,7 +284,7 @@ const DEMO = {
 let DATA = null;          // {configs:[healthy], others:[...]}
 let ALL = [];             // merged
 let isDemo = false;
-const state = { status: "healthy", operator: "global", protocol: "all", country: "all", q: "", sort: "best", limit: PAGE };
+const state = { status: "healthy", operator: "global", protocol: "all", country: "all", source: "all", q: "", sort: "best", limit: PAGE };
 
 function ago(ts) {
   if (!ts) return t("never");
@@ -306,6 +312,8 @@ function subBase() {
 }
 function categorySubscriptionUrl() {
   if (!filtered().length) return null;
+  // A source filter has no server-side subscription yet, so offer none.
+  if (state.source !== "all") return null;
   if (state.operator === "global" && !state.q && state.sort === "best" && state.status !== "all") {
     const key = [
       state.status,
@@ -324,17 +332,26 @@ function categorySubscriptionUrl() {
   return url.toString();
 }
 
-function flagEmoji(country) {
+function countryLabel(country) {
   const code = String(country ?? "").toUpperCase();
-  if (!/^[A-Z]{2}$/.test(code)) return "🌐";
-  return String.fromCodePoint(...[...code].map((char) => 127397 + char.charCodeAt(0)));
+  return /^[A-Z]{2}$/.test(code) ? code : "??";
 }
 
-function renderDropdown(id, { value, options, onChange, searchable = false, triggerLabel = "" }) {
+// A source is shown by its short name, never by a long link.
+function sourceLabel(channel) {
+  const raw = String(channel ?? "").trim();
+  if (!raw) return "";
+  if (/^https?:\/\//i.test(raw)) {
+    const parts = raw.replace(/\/+$/, "").split("/");
+    return parts[parts.length - 1] || parts[2] || raw;
+  }
+  return raw.replace(/^t\.me\//i, "@").slice(0, 40);
+}
+
+function renderDropdown(id, { value, options, onChange, triggerLabel = "" }) {
   const root = $(`#${id}`);
   const selected = options.find((option) => option.value === value) ?? options[0];
   const menu = [
-    searchable ? `<input class="dropdown-search" type="search" placeholder="${esc(t("searchCountries"))}" aria-label="${esc(t("searchCountries"))}">` : "",
     `<div class="dropdown-options" role="listbox">${options.map((option) => `
       <button class="dropdown-option" type="button" role="option" data-value="${esc(option.value)}" aria-selected="${option.value === selected.value}" ${option.disabled ? "disabled aria-disabled=\"true\"" : ""}>
         <span class="${option.hint ? "dropdown-option-label" : ""}">${option.label}${option.hint ? `<small class="dropdown-option-hint">${option.hint}</small>` : ""}</span>
@@ -358,7 +375,6 @@ function renderDropdown(id, { value, options, onChange, searchable = false, trig
     panel.hidden = !open;
     root.classList.toggle("open", open);
     trigger.setAttribute("aria-expanded", String(open));
-    if (open && searchable) panel.querySelector(".dropdown-search").focus();
   };
   root.querySelectorAll(".dropdown-option").forEach((button) => {
     button.onclick = () => {
@@ -368,15 +384,6 @@ function renderDropdown(id, { value, options, onChange, searchable = false, trig
       onChange(button.dataset.value);
     };
   });
-  if (searchable) {
-    const search = panel.querySelector(".dropdown-search");
-    search.oninput = () => {
-      const query = search.value.trim().toLowerCase();
-      panel.querySelectorAll(".dropdown-option").forEach((button) => {
-        button.hidden = !button.textContent.toLowerCase().includes(query);
-      });
-    };
-  }
 }
 
 async function copyText(text, msg) {
@@ -463,6 +470,7 @@ function filtered() {
   else if (state.status !== "all") rows = rows.filter((c) => statusFor(c) === state.status);
   if (state.protocol !== "all") rows = rows.filter((c) => c.protocol === state.protocol);
   if (state.country !== "all") rows = rows.filter((c) => c.country === state.country);
+  if (state.source !== "all") rows = rows.filter((c) => String(c.sourceChannel ?? "") === state.source);
   if (state.q) {
     const q = state.q.toLowerCase();
     rows = rows.filter((c) => [c.name, c.host, c.country, c.protocol, c.sourceChannel].join(" ").toLowerCase().includes(q));
@@ -520,7 +528,7 @@ function renderTabs() {
 
 function renderSelects() {
   if (!DATA) {
-    for (const id of ["operatorDropdown", "protocolDropdown", "countryDropdown", "sortDropdown"]) {
+    for (const id of ["operatorDropdown", "protocolDropdown", "countryDropdown", "sourceDropdown", "sortDropdown"]) {
       $(`#${id}`).innerHTML = '<span class="skeleton skeleton-trigger" aria-hidden="true"></span>';
     }
     return;
@@ -546,12 +554,30 @@ function renderSelects() {
   const countries = [...new Set(ALL.map((c) => c.country).filter(Boolean))].sort();
   renderDropdown("countryDropdown", {
     value: state.country,
-    searchable: true,
     options: [
       { value: "all", label: t("countryAll") },
-      ...countries.map((country) => ({ value: country, label: `${flagEmoji(country)} ${esc(country)}` })),
+      ...countries.map((country) => ({
+        value: country,
+        label: `<span class="ltr">${esc(countryLabel(country))}</span>`,
+        hint: `${ALL.filter((c) => c.country === country).length}`,
+      })),
     ],
     onChange: (value) => { state.country = value; state.limit = PAGE; render(); },
+  });
+  const sources = [...new Set(ALL.map((c) => String(c.sourceChannel ?? "").trim()).filter(Boolean))]
+    .map((channel) => ({ channel, label: sourceLabel(channel) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  renderDropdown("sourceDropdown", {
+    value: state.source,
+    options: [
+      { value: "all", label: t("sourceAll") },
+      ...sources.map(({ channel, label }) => ({
+        value: channel,
+        label: esc(label),
+        hint: `${ALL.filter((c) => String(c.sourceChannel ?? "") === channel).length}`,
+      })),
+    ],
+    onChange: (value) => { state.source = value; state.limit = PAGE; render(); },
   });
   renderDropdown("sortDropdown", {
     value: state.sort,
@@ -607,7 +633,7 @@ function render() {
       </div>
       <div class="meta">
         <span class="ltr">${esc(c.protocol.toUpperCase())} · ${esc(c.host)}:${esc(c.port)}${c.country ? " · " + esc(c.country) : ""} · ${esc(c.network)}${c.security && c.security !== "none" ? "/" + esc(c.security) : ""}</span>
-        ${c.sourceChannel ? `<span>${t("source")}: ${c.sourceUrl ? `<a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">${esc(c.sourceChannel)}</a>` : esc(c.sourceChannel)}</span>` : ""}
+        ${c.sourceChannel ? `<span>${t("source")}: ${c.sourceUrl ? `<a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">${esc(sourceLabel(c.sourceChannel))}</a>` : esc(sourceLabel(c.sourceChannel))}</span>` : ""}
         <span>${t("tested")} (${state.operator === "global" ? t("cloud") : esc(state.operator)}): ${esc(ago(test.lastTestedAt))}</span>
         <span>★ ${scoreFor(c)}</span>
       </div>
@@ -639,16 +665,13 @@ function render() {
 }
 
 function applyLang() {
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+  document.documentElement.lang = "fa";
+  document.documentElement.dir = "rtl";
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const raw = el.getAttribute("data-i18n");
-    if (I18N[lang][raw]) el.textContent = I18N[lang][raw];
+    if (I18N.fa[raw]) el.textContent = I18N.fa[raw];
   });
-  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = I18N.en[el.getAttribute("data-i18n-ph")] ? (lang === "fa" ? el.placeholder : el.placeholder) : el.placeholder; });
-  $("#q").placeholder = lang === "fa" ? "جستجو در نام، هاست، کشور…" : "Search name, host, country…";
   $("#demoBanner").style.display = isDemo ? "block" : "none";
-  $("#langBtn").textContent = lang === "fa" ? "EN" : "فا";
   render();
 }
 
@@ -666,7 +689,6 @@ async function load() {
   applyLang();
 }
 
-$("#langBtn").onclick = () => { lang = lang === "fa" ? "en" : "fa"; localStorage.setItem("hub-lang", lang); applyLang(); };
 let qTimer;
 $("#q").addEventListener("input", (e) => {
   state.q = e.target.value.trim();

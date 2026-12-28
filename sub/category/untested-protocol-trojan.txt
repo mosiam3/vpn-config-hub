@@ -168,7 +168,7 @@ trojan://HdsUZmsHQW@148.113.141.99:443?security=tls#%C2%B7%20--%20TROJAN%20%F0%9
 trojan://87d1bfd4-574e-4c96-ad42-0426f27461ff@mfa.gov.ua:443?security=tls&sni=_acme-challenge.2go.cloudns.be#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://telegram-id-directvpn@35.156.35.238:22222?security=tls&sni=🔒#%C2%B7%20--%20TROJAN%2035.156.35.238
 trojan://7d223bae-e183-4bf6-89c3-e327b15df490@183.236.51.6:10822?security=tls#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
-trojan://4863e1b2-ec2f-4c71-b862-ce533028e57e@trus.moonfree.top:443?security=tls#%C2%B7%20--%20TROJAN%20trus.moonfree.top
+trojan://4863e1b2-ec2f-4c71-b862-ce533028e57e@trus.moonfree.top:443?security=tls#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://telegram-id-privatevpns@3.252.69.131:22222?security=tls&sni=🔒#%C2%B7%20--%20TROJAN%203.252.69.131
 trojan://3240d72a-1373-4566-9c6c-68524e4b13fc@es-full.privateip.net:443?security=tls#%C2%B7%20--%20TROJAN%20es-full.privateip.net
 trojan://f36f4495b4b26cc2fe346cfa23e05b1b@58.152.18.226:443?sni=www.nintendogames.net#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
