@@ -33,6 +33,9 @@
   .btn.pri{background:var(--acc);color:#04150a;border-color:var(--acc);font-weight:700}
   .btn:disabled{opacity:.45;cursor:default}
   .note{color:var(--mut);font-size:12.5px;margin-top:10px;line-height:1.9}
+  footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;text-align:center;padding:18px 14px}
+  footer a{color:var(--blu);text-decoration:none}
+  footer a:hover{text-decoration:underline}
   .banner{margin-top:14px;border:1px solid var(--amb);color:var(--amb);background:#2a2103;border-radius:10px;padding:10px 14px;font-size:13px;display:none}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:12px;padding:12px 14px}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -80,7 +83,7 @@
   #refreshMeta{color:var(--mut);font-size:12px;margin-top:8px}
   .refresh-row{display:flex;align-items:center;gap:10px;margin-top:12px}
   .refresh-row #refreshMeta{margin:0}
-  .toolbar{display:grid;grid-template-columns:minmax(220px,1fr) repeat(3,minmax(160px,auto));align-items:stretch}
+  .toolbar{display:grid;grid-template-columns:minmax(180px,1fr) repeat(4,minmax(130px,auto));align-items:stretch}
   input[type=search]{min-width:0;width:100%}
   .dropdown{position:relative;min-width:0}
   .dropdown-trigger{width:100%;height:100%;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer;text-align:start}
@@ -94,6 +97,10 @@
   .dropdown-option{display:flex;width:100%;align-items:center;gap:9px;padding:9px 10px;background:transparent;color:var(--txt);border:0;border-radius:8px;text-align:start;font:inherit;cursor:pointer}
   .dropdown-option:hover,.dropdown-option[aria-selected=true]{background:var(--panel2)}
   .dropdown-option[aria-selected=true]{color:var(--grn);font-weight:700}
+  .dropdown-option:disabled{opacity:.45;cursor:not-allowed}
+  .dropdown-option:disabled:hover{background:transparent}
+  .dropdown-option-label{display:flex;flex-direction:column;gap:2px}
+  .dropdown-option-hint{color:var(--mut);font-size:11px;font-weight:400}
   .dropdown-search{width:100%;margin:0 0 6px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#0b1220;color:var(--txt);font:inherit}
   .actions{align-items:center}
   .icon-action{width:42px;height:42px;display:inline-grid;place-items:center;flex:none;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:11px;cursor:pointer}
@@ -169,6 +176,7 @@
   <div class="tabs" id="statusTabs"></div>
   <div class="toolbar">
     <input type="search" id="q" data-i18n-ph="search" placeholder="جستجو در نام، هاست، کشور…">
+    <div class="dropdown" id="operatorDropdown"></div>
     <div class="dropdown" id="protocolDropdown"></div>
     <div class="dropdown" id="countryDropdown"></div>
     <div class="dropdown" id="sortDropdown"></div>
@@ -185,7 +193,7 @@
     </a>
     <a class="btn" id="hiddifyBtn" style="text-decoration:none" data-i18n="addHiddify">افزودن به Hiddify</a>
   </div>
-  <p class="note" data-i18n="cloudNote">تأخیر نمایش‌داده‌شده روی تست ابری (دیتاسنتر خارج از ایران) است: فقط مرده/فیک بودن را مشخص می‌کند و اتصال روی اپراتور شما را تضمین نمی‌کند. برای عدد واقعی اینترنت خودتان، سابسکریپشن را در v2rayN/v2rayNG ایمپورت کنید، «تست تأخیر واقعی» (در v2rayN کلید Ctrl+R) بزنید و بر اساس Delay مرتب کنید.</p>
+  <p class="note" id="measurementNote" data-i18n="cloudNote">تأخیر نمایش‌داده‌شده روی تست ابری (دیتاسنتر خارج از ایران) است: فقط مرده/فیک بودن را مشخص می‌کند و اتصال روی اپراتور شما را تضمین نمی‌کند. برای عدد واقعی اینترنت خودتان، سابسکریپشن را در v2rayN/v2rayNG ایمپورت کنید، «تست تأخیر واقعی» (در v2rayN کلید Ctrl+R) بزنید و بر اساس Delay مرتب کنید.</p>
 </div></header>
 
 <main class="wrap">
@@ -204,6 +212,9 @@
   </details>
   <p class="note" id="footNote"></p>
 </main>
+<footer>
+  <a href="https://github.com/mosiam3/v2rayN-custom/releases/latest" target="_blank" rel="noopener" data-i18n="customV2rayN">دانلود نسخهٔ سفارشی v2rayN برای ویندوز (تست تأخیر یکی‌یکی)</a>
+</footer>
 <div id="toast"></div>
 
 <script>
@@ -213,6 +224,9 @@ const $ = (s) => document.querySelector(s);
 
 const I18N = {
   fa: { all:"همه", healthy:"سالم‌ها", stable:"پایدار", unstable:"ناپایدار", dead:"مرده", untested:"تست‌نشده",
+    operator:"اپراتور", operatorGlobal:"Global", operatorGlobalHint:"بر اساس تست از خارج ایران", operatorAdsl:"تست داخلی به‌زودی",
+    operatorIrancell:"ایرانسل · تست داخلی به‌زودی", operatorHamrahAval:"همراه اول · تست داخلی به‌زودی",
+    operatorMeasuredHint:"وضعیت و تأخیر بر اساس تست‌های همین اپراتور است",
     protoAll:"همه پروتکل‌ها", countryAll:"همه کشورها", copied:"کپی شد ✓", copiedN:(n)=>`${n} کانفیگ کپی شد ✓`,
     subCopied:"لینک سابسکریپشن کپی شد ✓", copySub:"کپی لینک ساب", source:"منبع", tested:"آخرین تست ابری", never:"هنوز تست نشده",
     agoMin:(n)=>`${n} دقیقه پیش`, agoHr:(n)=>`${n} ساعت پیش`, agoDay:(n)=>`${n} روز پیش`, agoNow:"همین الان",
@@ -223,8 +237,12 @@ const I18N = {
     searchCountries:"جستجوی کشور…", sortBest:"بهترین (امتیاز)", sortLatency:"کمترین تأخیر ابری",
     sortNewest:"جدیدترین", sortLastTested:"تازه تست‌شده",
     total:"کل کانفیگ‌ها", healthyStat:"سالم", deadStat:"مرده", untestedStat:"تست‌نشده",
-    cloud:"تست ابری", copyOne:"کپی", view:"مشاهده" },
+    cloud:"تست ابری", copyOne:"کپی", view:"مشاهده",
+    customV2rayN:"دانلود نسخهٔ سفارشی v2rayN برای ویندوز (تست تأخیر یکی‌یکی)" },
   en: { all:"All", healthy:"Healthy", stable:"Stable", unstable:"Unstable", dead:"Dead", untested:"Untested",
+    operator:"Operator", operatorGlobal:"Global", operatorGlobalHint:"Tests from outside Iran", operatorAdsl:"Internal tests coming soon",
+    operatorIrancell:"Irancell · internal tests coming soon", operatorHamrahAval:"HamrahAval · internal tests coming soon",
+    operatorMeasuredHint:"Status and latency use this operator’s own tests",
     protoAll:"All protocols", countryAll:"All countries", copied:"Copied ✓", copiedN:(n)=>`${n} configs copied ✓`,
     subCopied:"Subscription URL copied ✓", copySub:"Copy subscription link", source:"Source", tested:"Last cloud test", never:"Not tested yet",
     agoMin:(n)=>`${n}m ago`, agoHr:(n)=>`${n}h ago`, agoDay:(n)=>`${n}d ago`, agoNow:"just now",
@@ -235,7 +253,8 @@ const I18N = {
     searchCountries:"Search countries…", sortBest:"Best score", sortLatency:"Lowest cloud latency",
     sortNewest:"Newest", sortLastTested:"Recently tested",
     total:"Total configs", healthyStat:"Healthy", deadStat:"Dead", untestedStat:"Untested",
-    cloud:"cloud test", copyOne:"Copy", view:"View" }
+    cloud:"cloud test", copyOne:"Copy", view:"View",
+    customV2rayN:"Download custom v2rayN for Windows (one-at-a-time real ping)" }
 };
 
 let lang = localStorage.getItem("hub-lang") || "fa";
@@ -259,7 +278,7 @@ const DEMO = {
 let DATA = null;          // {configs:[healthy], others:[...]}
 let ALL = [];             // merged
 let isDemo = false;
-const state = { status: "healthy", protocol: "all", country: "all", q: "", sort: "best", limit: PAGE };
+const state = { status: "healthy", operator: "global", protocol: "all", country: "all", q: "", sort: "best", limit: PAGE };
 
 function ago(ts) {
   if (!ts) return t("never");
@@ -287,7 +306,7 @@ function subBase() {
 }
 function categorySubscriptionUrl() {
   if (!filtered().length) return null;
-  if (!state.q && state.sort === "best" && state.status !== "all") {
+  if (state.operator === "global" && !state.q && state.sort === "best" && state.status !== "all") {
     const key = [
       state.status,
       ...(state.protocol === "all" ? [] : [`protocol-${state.protocol}`]),
@@ -297,6 +316,7 @@ function categorySubscriptionUrl() {
   }
   const url = new URL("api/subscription", subBase());
   url.searchParams.set("status", state.status);
+  url.searchParams.set("operator", state.operator);
   url.searchParams.set("protocol", state.protocol);
   url.searchParams.set("country", state.country);
   url.searchParams.set("sort", state.sort);
@@ -310,19 +330,19 @@ function flagEmoji(country) {
   return String.fromCodePoint(...[...code].map((char) => 127397 + char.charCodeAt(0)));
 }
 
-function renderDropdown(id, { value, options, onChange, searchable = false }) {
+function renderDropdown(id, { value, options, onChange, searchable = false, triggerLabel = "" }) {
   const root = $(`#${id}`);
   const selected = options.find((option) => option.value === value) ?? options[0];
   const menu = [
     searchable ? `<input class="dropdown-search" type="search" placeholder="${esc(t("searchCountries"))}" aria-label="${esc(t("searchCountries"))}">` : "",
     `<div class="dropdown-options" role="listbox">${options.map((option) => `
-      <button class="dropdown-option" type="button" role="option" data-value="${esc(option.value)}" aria-selected="${option.value === selected.value}">
-        <span>${option.label}</span>
+      <button class="dropdown-option" type="button" role="option" data-value="${esc(option.value)}" aria-selected="${option.value === selected.value}" ${option.disabled ? "disabled aria-disabled=\"true\"" : ""}>
+        <span class="${option.hint ? "dropdown-option-label" : ""}">${option.label}${option.hint ? `<small class="dropdown-option-hint">${option.hint}</small>` : ""}</span>
       </button>`).join("")}</div>`,
   ].join("");
   root.innerHTML = `
     <button class="dropdown-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
-      <span>${selected.label}</span>
+      <span>${triggerLabel ? `${esc(triggerLabel)}: ` : ""}${selected.label}</span>
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg>
     </button>
     <div class="dropdown-menu" hidden>${menu}</div>`;
@@ -382,10 +402,65 @@ function toast(msg) {
 
 const isHealthy = (c) => (c.status === "stable" || c.status === "unstable") && c.history.endsWith("1");
 
+function testFor(c) {
+  if (state.operator === "global") {
+    return { status: c.status, latencyMs: c.latencyMs, score: c.score, history: c.history, lastTestedAt: c.lastTestedAt };
+  }
+  return c.operatorTests?.[state.operator] ?? { status: "untested", latencyMs: null, score: 0, history: "", lastTestedAt: null };
+}
+
+function statusFor(c) {
+  if (state.operator === "global") return c.status;
+  const test = testFor(c);
+  if (!test.history) return "untested";
+  const history = test.history;
+  const passes = [...history].filter((result) => result === "1").length;
+  const rate = passes / history.length;
+  if (!history.endsWith("1")) {
+    if (passes === 0 || history.endsWith("00") || rate < 0.5) return "dead";
+    return "unstable";
+  }
+  return history.length >= 3 && rate >= 0.8 ? "stable" : "unstable";
+}
+
+function healthyFor(c) {
+  const status = statusFor(c);
+  return (status === "stable" || status === "unstable") && testFor(c).history.endsWith("1");
+}
+
+function scoreFor(c) {
+  const test = testFor(c);
+  if (state.operator === "global") return test.score ?? 0;
+  if (!test.history) return 0;
+  const passes = [...test.history].filter((result) => result === "1").length;
+  const rate = passes / test.history.length;
+  if (!test.history.endsWith("1")) return Math.round(rate * 100);
+  return Math.round(rate * 700 + Math.max(0, 300 - (test.latencyMs ?? 3000) / 10));
+}
+
+function configLink(c) {
+  if (state.operator === "global") return c.link;
+  const test = testFor(c);
+  const status = statusFor(c);
+  const mark = status === "stable" ? "★" : status === "unstable" ? "☆" : "·";
+  const latency = test.latencyMs ? `${test.latencyMs}ms` : "--";
+  const label = `${mark} ${latency} ${String(c.protocol || "").toUpperCase()} ${c.country ? `${c.country} ` : ""}${c.name || c.host}`.slice(0, 70);
+  if (c.link.startsWith("vmess://")) {
+    const body = c.link.slice("vmess://".length).split("#")[0];
+    const json = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(body), (char) => char.charCodeAt(0))));
+    json.ps = label;
+    const bytes = new TextEncoder().encode(JSON.stringify(json));
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return `vmess://${btoa(binary)}`;
+  }
+  return `${c.link.split("#")[0]}#${encodeURIComponent(label)}`;
+}
+
 function filtered() {
   let rows = ALL.slice();
-  if (state.status === "healthy") rows = rows.filter(isHealthy);
-  else if (state.status !== "all") rows = rows.filter((c) => c.status === state.status);
+  if (state.status === "healthy") rows = rows.filter(healthyFor);
+  else if (state.status !== "all") rows = rows.filter((c) => statusFor(c) === state.status);
   if (state.protocol !== "all") rows = rows.filter((c) => c.protocol === state.protocol);
   if (state.country !== "all") rows = rows.filter((c) => c.country === state.country);
   if (state.q) {
@@ -393,10 +468,10 @@ function filtered() {
     rows = rows.filter((c) => [c.name, c.host, c.country, c.protocol, c.sourceChannel].join(" ").toLowerCase().includes(q));
   }
   const by = {
-    best: (a, b) => b.score - a.score || (a.latencyMs ?? 1e9) - (b.latencyMs ?? 1e9),
-    latency: (a, b) => (a.latencyMs ?? 1e9) - (b.latencyMs ?? 1e9) || b.score - a.score,
+    best: (a, b) => scoreFor(b) - scoreFor(a) || (testFor(a).latencyMs ?? 1e9) - (testFor(b).latencyMs ?? 1e9),
+    latency: (a, b) => (testFor(a).latencyMs ?? 1e9) - (testFor(b).latencyMs ?? 1e9) || scoreFor(b) - scoreFor(a),
     newest: (a, b) => b.firstSeenAt - a.firstSeenAt,
-    lastTested: (a, b) => (b.lastTestedAt ?? 0) - (a.lastTestedAt ?? 0),
+    lastTested: (a, b) => (testFor(b).lastTestedAt ?? 0) - (testFor(a).lastTestedAt ?? 0),
   }[state.sort];
   return rows.sort(by);
 }
@@ -417,9 +492,12 @@ function renderStats() {
   }
   const c = DATA.counts || {};
   const items = [
-    [c.total ?? ALL.length, t("total")], [c.healthy ?? ALL.filter(isHealthy).length, t("healthyStat")],
-    [c.stable ?? 0, t("stable")], [c.unstable ?? 0, t("unstable")],
-    [c.dead ?? 0, t("deadStat")], [c.untested ?? 0, t("untestedStat")],
+    [state.operator === "global" ? (c.total ?? ALL.length) : ALL.length, t("total")],
+    [state.operator === "global" ? (c.healthy ?? ALL.filter(isHealthy).length) : ALL.filter(healthyFor).length, t("healthyStat")],
+    [state.operator === "global" ? (c.stable ?? 0) : ALL.filter((item) => statusFor(item) === "stable").length, t("stable")],
+    [state.operator === "global" ? (c.unstable ?? 0) : ALL.filter((item) => statusFor(item) === "unstable").length, t("unstable")],
+    [state.operator === "global" ? (c.dead ?? 0) : ALL.filter((item) => statusFor(item) === "dead").length, t("deadStat")],
+    [state.operator === "global" ? (c.untested ?? 0) : ALL.filter((item) => statusFor(item) === "untested").length, t("untestedStat")],
   ];
   $("#stats").innerHTML = items.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
   renderRefreshMeta();
@@ -442,11 +520,23 @@ function renderTabs() {
 
 function renderSelects() {
   if (!DATA) {
-    for (const id of ["protocolDropdown", "countryDropdown", "sortDropdown"]) {
+    for (const id of ["operatorDropdown", "protocolDropdown", "countryDropdown", "sortDropdown"]) {
       $(`#${id}`).innerHTML = '<span class="skeleton skeleton-trigger" aria-hidden="true"></span>';
     }
     return;
   }
+  const hasOperatorTests = (operator) => ALL.some((config) => config.operatorTests?.[operator]?.history || config.operatorTests?.[operator]?.lastTestedAt);
+  renderDropdown("operatorDropdown", {
+    value: state.operator,
+    triggerLabel: t("operator"),
+    options: [
+      { value: "global", label: esc(t("operatorGlobal")), hint: esc(t("operatorGlobalHint")) },
+      { value: "adsl", label: "ADSL", hint: esc(hasOperatorTests("adsl") ? t("operatorMeasuredHint") : t("operatorAdsl")), disabled: !hasOperatorTests("adsl") },
+      { value: "irancell", label: "Irancell", hint: esc(hasOperatorTests("irancell") ? t("operatorMeasuredHint") : t("operatorIrancell")), disabled: !hasOperatorTests("irancell") },
+      { value: "hamrah-aval", label: "HamrahAval", hint: esc(hasOperatorTests("hamrah-aval") ? t("operatorMeasuredHint") : t("operatorHamrahAval")), disabled: !hasOperatorTests("hamrah-aval") },
+    ],
+    onChange: (value) => { state.operator = value; state.limit = PAGE; render(); },
+  });
   const protos = [...new Set(ALL.map((c) => c.protocol))].sort();
   renderDropdown("protocolDropdown", {
     value: state.protocol,
@@ -500,14 +590,17 @@ function render() {
   const shown = rows.slice(0, state.limit);
   $("#empty").style.display = rows.length ? "none" : "block";
   $("#moreBtn").style.display = rows.length > state.limit ? "inline-block" : "none";
-  $("#list").innerHTML = shown.map((c) => `
-    <article class="card">
+  $("#list").innerHTML = shown.map((c) => {
+    const test = testFor(c);
+    const status = statusFor(c);
+    return `
+      <article class="card">
       <div class="row">
-        <span class="badge b-${c.status}">${esc(c.status === "stable" ? t("stable") : c.status === "unstable" ? t("unstable") : c.status === "dead" ? t("dead") : t("untested"))}</span>
-        <span class="lat ${latClass(c.latencyMs)}">${c.latencyMs ? c.latencyMs + "ms" : "--"}</span>
+        <span class="badge b-${status}">${esc(status === "stable" ? t("stable") : status === "unstable" ? t("unstable") : status === "dead" ? t("dead") : t("untested"))}</span>
+        <span class="lat ${latClass(test.latencyMs)}">${test.latencyMs ? test.latencyMs + "ms" : "--"}</span>
         <span class="nm">${esc(c.name || c.host)}</span>
         <span class="grow"></span>
-        ${dots(c.history)}
+        ${dots(test.history)}
         <button class="iconbtn" type="button" data-copy="${c.hash}" title="${esc(t("copyOne"))}" aria-label="${esc(t("copyOne"))}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
         </button>
@@ -515,12 +608,13 @@ function render() {
       <div class="meta">
         <span class="ltr">${esc(c.protocol.toUpperCase())} · ${esc(c.host)}:${esc(c.port)}${c.country ? " · " + esc(c.country) : ""} · ${esc(c.network)}${c.security && c.security !== "none" ? "/" + esc(c.security) : ""}</span>
         ${c.sourceChannel ? `<span>${t("source")}: ${c.sourceUrl ? `<a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">${esc(c.sourceChannel)}</a>` : esc(c.sourceChannel)}</span>` : ""}
-        <span>${t("tested")} (${t("cloud")}): ${esc(ago(c.lastTestedAt))}</span>
-        <span>★ ${c.score}</span>
+        <span>${t("tested")} (${state.operator === "global" ? t("cloud") : esc(state.operator)}): ${esc(ago(test.lastTestedAt))}</span>
+        <span>★ ${scoreFor(c)}</span>
       </div>
-    </article>`).join("");
+      </article>`;
+  }).join("");
   const byHash = new Map(ALL.map((c) => [c.hash, c]));
-  document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => { const c = byHash.get(b.dataset.copy); if (c) copyText(c.link); });
+  document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => { const c = byHash.get(b.dataset.copy); if (c) copyText(configLink(c)); });
   const subUrl = isDemo ? null : categorySubscriptionUrl();
   const subAction = $("#copySub");
   subAction.href = subUrl || "#";
@@ -541,6 +635,7 @@ function render() {
   refreshButton.title = t("refresh");
   refreshButton.setAttribute("aria-label", t("refresh"));
   $("#footNote").textContent = "";
+  $("#measurementNote").textContent = state.operator === "global" ? t("cloudNote") : t("operatorMeasuredHint");
 }
 
 function applyLang() {
@@ -581,12 +676,12 @@ $("#q").addEventListener("input", (e) => {
 $("#moreBtn").onclick = () => { state.limit += PAGE; render(); };
 $("#copyFiltered").onclick = () => {
   const rows = filtered();
-  if (rows.length) copyText(rows.map((c) => c.link).join("\n"), T("copiedN", rows.length));
+  if (rows.length) copyText(rows.map(configLink).join("\n"), T("copiedN", rows.length));
 };
 $("#downloadFiltered").onclick = () => {
   const rows = filtered();
   if (!rows.length) return;
-  const blob = new Blob([rows.map((c) => c.link).join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
+  const blob = new Blob([rows.map(configLink).join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

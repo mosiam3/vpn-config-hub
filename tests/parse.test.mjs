@@ -117,7 +117,10 @@ test("category feeds include selected statuses and protocol/country intersection
   const vless = `vless://${UUID}@node.example.org:443?security=tls`;
   upsertLink(store, vless, { now: 1 });
   const stable = Object.values(store.configs)[0];
-  Object.assign(stable, { status: "stable", history: "111", testCount: 3, country: "DE" });
+  Object.assign(stable, {
+    status: "stable", history: "111", testCount: 3, country: "DE",
+    operatorTests: { irancell: { history: "101", latencyMs: 275, lastTestedAt: 4 } },
+  });
   upsertLink(store, `trojan://pw@dead.example.org:443?security=tls`, { now: 2 });
   const dead = Object.values(store.configs)[1];
   Object.assign(dead, { status: "dead", history: "00", testCount: 2, country: "NL" });
@@ -125,6 +128,8 @@ test("category feeds include selected statuses and protocol/country intersection
   const untested = Object.values(store.configs)[2];
   Object.assign(untested, { status: "untested", history: "", testCount: 0, country: "DE" });
 
+  const { dataJson } = buildFeeds(store, 4);
+  assert.deepEqual(dataJson.configs[0].operatorTests, { irancell: { history: "101", latencyMs: 275, lastTestedAt: 4 } });
   const categories = buildCategoryFeeds([stable, dead, untested]);
   assert.ok(categories.has("healthy-protocol-vless-country-de"));
   assert.ok(categories.has("stable-protocol-vless"));
@@ -173,6 +178,54 @@ test("dynamic subscription applies status, protocol, country, and search filters
     assert.equal(response.statusCode, 200);
     assert.equal(Buffer.from(response.body.trim(), "base64").toString(), expected);
     assert.equal(response.headers["Content-Type"], "text/plain; charset=utf-8");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("operator subscription reclassifies every config from that operator's own test history", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    configs: [
+      {
+        link: "vless://node-one", status: "stable", history: "111", protocol: "vless",
+        country: "DE", name: "Node One", score: 900, latencyMs: 140,
+        operatorTests: { irancell: { history: "111", latencyMs: 240, lastTestedAt: 3 } },
+      },
+    ],
+    others: [
+      {
+        link: "vless://node-two", status: "dead", history: "000", protocol: "vless",
+        country: "NL", name: "Node Two",
+        operatorTests: { irancell: { history: "00", latencyMs: null, lastTestedAt: 2 } },
+      },
+      { link: "vless://node-three", status: "untested", history: "", protocol: "vless", name: "Node Three" },
+    ],
+  }));
+  const response = {
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    end(body) { this.body = body; },
+  };
+  try {
+    await subscriptionHandler({
+      method: "GET",
+      url: "/api/subscription?operator=irancell&status=all&sort=latency",
+    }, response);
+    assert.equal(response.statusCode, 200);
+    const operatorLinks = Buffer.from(response.body.trim(), "base64").toString().split("\n");
+    assert.equal(operatorLinks.length, 3, "all configs remain in the operator's All category");
+    assert.equal(decodeURIComponent(operatorLinks[0].split("#")[1]), "★ 240ms VLESS DE Node One");
+    assert.equal(decodeURIComponent(operatorLinks[1].split("#")[1]), "· -- VLESS NL Node Two");
+
+    const healthyResponse = { ...response, headers: {}, setHeader: response.setHeader, end: response.end };
+    await subscriptionHandler({
+      method: "GET",
+      url: "/api/subscription?operator=irancell&status=healthy",
+    }, healthyResponse);
+    const healthyLinks = Buffer.from(healthyResponse.body.trim(), "base64").toString().split("\n");
+    assert.equal(healthyLinks.length, 1);
+    assert.equal(decodeURIComponent(healthyLinks[0].split("#")[1]), "★ 240ms VLESS DE Node One");
   } finally {
     globalThis.fetch = originalFetch;
   }

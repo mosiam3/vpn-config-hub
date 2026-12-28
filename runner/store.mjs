@@ -214,6 +214,7 @@ export function buildFeeds(store, now = Date.now()) {
       hash: c.hash, link: c.link, protocol: c.protocol, name: c.name, host: c.host, port: c.port,
       network: c.network, security: c.security, sourceChannel: c.sourceChannel, sourceUrl: c.sourceUrl,
       status: c.status, latencyMs: c.latencyMs, score: c.score, history: c.history,
+      ...(c.operatorTests ? { operatorTests: c.operatorTests } : {}),
       country: c.country, firstSeenAt: c.firstSeenAt, lastSeenAt: c.lastSeenAt, lastTestedAt: c.lastTestedAt, lastOkAt: c.lastOkAt,
     })),
     // Dashboard "All" view also wants the not-yet-healthy rows (slim):
@@ -221,6 +222,7 @@ export function buildFeeds(store, now = Date.now()) {
       hash: c.hash, link: c.link, protocol: c.protocol, name: c.name, host: c.host, port: c.port,
       network: c.network, security: c.security, sourceChannel: c.sourceChannel, sourceUrl: c.sourceUrl,
       status: c.status, latencyMs: c.latencyMs, score: c.score, history: c.history,
+      ...(c.operatorTests ? { operatorTests: c.operatorTests } : {}),
       country: c.country, firstSeenAt: c.firstSeenAt, lastSeenAt: c.lastSeenAt, lastTestedAt: c.lastTestedAt, lastOkAt: c.lastOkAt,
     })),
   };

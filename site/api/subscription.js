@@ -3,14 +3,60 @@
 const DATA_URL = "https://raw.githubusercontent.com/mosiam3/vpn-config-hub/feeds/data.json";
 const STATUSES = new Set(["all", "healthy", "stable", "unstable", "dead", "untested"]);
 const SORTS = new Set(["best", "latency", "newest", "lastTested"]);
+const OPERATORS = new Set(["global", "adsl", "irancell", "hamrah-aval"]);
 
-function filterConfigs(data, { status, protocol, country, sort, q }) {
+function testFor(config, operator) {
+  if (operator === "global") return config;
+  return config.operatorTests?.[operator] ?? { history: "", latencyMs: null, score: 0, lastTestedAt: null };
+}
+
+function statusFor(config, operator) {
+  if (operator === "global") return config.status;
+  const history = String(testFor(config, operator).history || "");
+  if (!history) return "untested";
+  const passes = [...history].filter((result) => result === "1").length;
+  const rate = passes / history.length;
+  if (!history.endsWith("1")) {
+    if (passes === 0 || history.endsWith("00") || rate < 0.5) return "dead";
+    return "unstable";
+  }
+  return history.length >= 3 && rate >= 0.8 ? "stable" : "unstable";
+}
+
+function scoreFor(config, operator) {
+  const test = testFor(config, operator);
+  if (operator === "global") return test.score ?? 0;
+  if (!test.history) return 0;
+  const passes = [...test.history].filter((result) => result === "1").length;
+  const rate = passes / test.history.length;
+  if (!test.history.endsWith("1")) return Math.round(rate * 100);
+  return Math.round(rate * 700 + Math.max(0, 300 - (test.latencyMs ?? 3000) / 10));
+}
+
+function operatorLink(config, operator) {
+  if (operator === "global") return config.link;
+  const test = testFor(config, operator);
+  const status = statusFor(config, operator);
+  const mark = status === "stable" ? "★" : status === "unstable" ? "☆" : "·";
+  const latency = test.latencyMs ? `${test.latencyMs}ms` : "--";
+  const label = `${mark} ${latency} ${String(config.protocol || "").toUpperCase()} ${config.country ? `${config.country} ` : ""}${config.name || config.host}`.slice(0, 70);
+  if (String(config.link).startsWith("vmess://")) {
+    const body = config.link.slice("vmess://".length).split("#")[0];
+    const json = JSON.parse(Buffer.from(body, "base64").toString("utf8"));
+    json.ps = label;
+    return `vmess://${Buffer.from(JSON.stringify(json), "utf8").toString("base64")}`;
+  }
+  return `${config.link.split("#")[0]}#${encodeURIComponent(label)}`;
+}
+
+function filterConfigs(data, { status, protocol, country, sort, q, operator = "global" }) {
   const configs = [...(data.configs || []), ...(data.others || [])];
   const matches = configs.filter((config) => {
-    const healthy = (config.status === "stable" || config.status === "unstable") &&
-      String(config.history || "").endsWith("1");
+    const configStatus = statusFor(config, operator);
+    const healthy = (configStatus === "stable" || configStatus === "unstable") &&
+      String(testFor(config, operator).history || "").endsWith("1");
     if (status === "healthy" && !healthy) return false;
-    if (status !== "all" && status !== "healthy" && config.status !== status) return false;
+    if (status !== "all" && status !== "healthy" && configStatus !== status) return false;
     if (protocol !== "all" && config.protocol !== protocol) return false;
     if (country !== "all" && String(config.country || "").toLowerCase() !== country) return false;
     if (q) {
@@ -21,10 +67,12 @@ function filterConfigs(data, { status, protocol, country, sort, q }) {
     return true;
   });
   const comparators = {
-    best: (a, b) => b.score - a.score || (a.latencyMs ?? 1e9) - (b.latencyMs ?? 1e9),
-    latency: (a, b) => (a.latencyMs ?? 1e9) - (b.latencyMs ?? 1e9) || b.score - a.score,
+    best: (a, b) => scoreFor(b, operator) - scoreFor(a, operator) ||
+      (testFor(a, operator).latencyMs ?? 1e9) - (testFor(b, operator).latencyMs ?? 1e9),
+    latency: (a, b) => (testFor(a, operator).latencyMs ?? 1e9) - (testFor(b, operator).latencyMs ?? 1e9) ||
+      scoreFor(b, operator) - scoreFor(a, operator),
     newest: (a, b) => b.firstSeenAt - a.firstSeenAt,
-    lastTested: (a, b) => (b.lastTestedAt ?? 0) - (a.lastTestedAt ?? 0),
+    lastTested: (a, b) => (testFor(b, operator).lastTestedAt ?? 0) - (testFor(a, operator).lastTestedAt ?? 0),
   };
   return matches.sort(comparators[sort]);
 }
@@ -48,7 +96,8 @@ async function handler(req, res) {
   const country = (params.get("country") || "all").toLowerCase();
   const sort = params.get("sort") || "best";
   const q = (params.get("q") || "").trim().toLowerCase();
-  if (!STATUSES.has(status) || !/^[a-z0-9-]{1,20}$/.test(protocol) ||
+  const operator = (params.get("operator") || "global").toLowerCase();
+  if (!STATUSES.has(status) || !OPERATORS.has(operator) || !/^[a-z0-9-]{1,20}$/.test(protocol) ||
       !/^(all|[a-z0-9-]{1,8})$/.test(country) || !SORTS.has(sort) || q.length > 100) {
     return writeError(res, 400, "Invalid subscription filters");
   }
@@ -60,7 +109,8 @@ async function handler(req, res) {
     if (!Array.isArray(data.configs) || !Array.isArray(data.others)) {
       throw new Error("Feed data has an invalid shape");
     }
-    const links = filterConfigs(data, { status, protocol, country, sort, q }).map((config) => config.link);
+    const links = filterConfigs(data, { status, protocol, country, sort, q, operator })
+      .map((config) => operatorLink(config, operator));
     const encoded = links.length ? `${Buffer.from(links.join("\n"), "utf8").toString("base64")}\n` : "";
     res.statusCode = 200;
     res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");

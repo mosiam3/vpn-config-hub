@@ -51,12 +51,23 @@ The dashboard also publishes refreshed category feeds under `sub/category/`, fil
 subscription URL uses prebuilt feeds for status/protocol/country selections, and a dynamic endpoint
 when search, a non-default sort, or the combined “All” view is active. Copy, TXT download, and Hiddify
 use the same current filters, search, and sort and include all matching configs, not just the visible page.
+The dashboard's operator selector currently exposes the **Global** view, based on tests from outside Iran.
+ADSL, Irancell, and HamrahAval are shown as disabled until operator-specific internal testing is available;
+they do not yet have separate measurements. Operator views use each config's `operatorTests.<operator>`
+entry (`history`, `latencyMs`, `lastTestedAt`) to recalculate status, counts, and ordering; configs
+without a result remain in the dataset and are categorized as untested for that operator. Copy, TXT
+download, and subscription links use the selected operator's categories and delay measurements; exported
+link remarks also show that operator's measured delay. Operator options unlock when their measurements
+are present in the published feed.
 
 In **v2rayN**: Subscription group → Subscription group settings → Add → paste URL → "Update subscription".
 Then select all → **Test real delay (Ctrl+R)** → sort by Delay — that's latency on *your* ISP.
 In **v2rayNG**: ⋯ → Subscriptions → + → paste URL → enable automatic update → ⋮ → Test real delays.
 Remarks in the subscription show `★/☆ latency(cloud) PROTOCOL COUNTRY name` — cloud latency only
 proves a config isn't dead/fake; your local Ctrl+R number is the real one for your operator.
+
+The dashboard footer links to the [custom Windows v2rayN build](https://github.com/mosiam3/v2rayN-custom/releases/latest)
+with sequential real-ping testing and automatic delay checks.
 
 ### Optional: private / membership-only channels
 
