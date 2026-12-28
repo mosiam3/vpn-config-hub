@@ -18,6 +18,7 @@ import { collectPublic } from "./collect-public.mjs";
 import { collectSources } from "./collect-sources.mjs";
 import { extractLinks } from "./parse.mjs";
 import { loadStore, saveStore, upsertLink, selectQueue, applyResult, prune, writePublishDir } from "./store.mjs";
+import { attachOperatorTests } from "./operator-tests.mjs";
 import { testLink } from "./tester.mjs";
 
 const STATE_DIR = process.env.STATE_DIR ?? "state";
@@ -115,7 +116,16 @@ await Promise.all(Array.from({ length: CONCURRENCY }, (_, i) => worker(i)));
 rmSync(tmp, { recursive: true, force: true });
 console.log(`Testing done: ${tested} tested, ${passed} passed`);
 
-// ── 4. Prune, save, publish ─────────────────────────────────────────────────
+// ── 4. Operator results from local Real pings (optional) ────────────────────
+const operatorStats = await attachOperatorTests(store, { now: Date.now() });
+if (operatorStats.skipped) console.log(`Operator results skipped: ${operatorStats.skipped}`);
+else if (operatorStats.error) console.warn(`Operator results failed: ${operatorStats.error}`);
+else {
+  console.log(`Operator results: ${operatorStats.matched} configs matched from ${operatorStats.reports} reports`);
+}
+saveStore(STATE_DIR, store);
+
+// ── 5. Prune, save, publish ─────────────────────────────────────────────────
 const removed = prune(store, Date.now());
 saveStore(STATE_DIR, store);
 
@@ -130,6 +140,7 @@ console.log(JSON.stringify({
   sourcesOk: sourceStats.sourcesOk,
   sourcesFailed: sourceStats.sourcesFailed,
   tested, passed, pruned: removed,
+  operatorMatched: operatorStats.matched ?? 0,
   counts,
   publishDir,
 }));

@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "name": "vpn-config-hub-runner",
+  "description": "Collector dependencies. The dashboard lives in site/.",
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

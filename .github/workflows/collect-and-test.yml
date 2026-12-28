@@ -8,6 +8,7 @@ name: Collect and test configs
 # Required: nothing. Optional secrets (Settings → Secrets and variables → Actions):
 #   TG_API_ID, TG_API_HASH, TG_SESSION   dedicated Telegram account for private channels
 #   TG_CHANNELS                          optional channel filter for the private collector
+#   DATABASE_URL                         Neon Postgres with the ping_reports table
 # Optional repo Variable (Settings → Variables):
 #   XRAY_VERSION                         default v26.12.22
 
@@ -41,6 +42,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install runner dependencies
+        run: npm install --no-audit --no-fund
+
       - name: Install Xray-core (pinned)
         env:
           XRAY_VERSION: ${{ vars.XRAY_VERSION || 'v26.12.22' }}
@@ -72,6 +76,7 @@ jobs:
 
       - name: Collect, test with Xray, build feeds
         env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           XRAY_BIN: ./xray/xray
           LIMIT: ${{ github.event.inputs.limit || '800' }}
           CONCURRENCY: "16"
