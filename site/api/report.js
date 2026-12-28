@@ -160,6 +160,7 @@ create table if not exists ping_reports (
   matched boolean,
   constraint ok_needs_latency check ((ok = false) or (latency_ms is not null and latency_ms > 0))
 );
+alter table ping_reports add column if not exists sender_hash text;
 create index if not exists ping_reports_lookup on ping_reports (operator, link_id, measured_at desc);
 create index if not exists ping_reports_ip on ping_reports (ip_hash, received_at desc);
 create index if not exists ping_reports_sender on ping_reports (sender_hash, received_at desc);
