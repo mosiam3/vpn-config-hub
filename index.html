@@ -219,8 +219,7 @@
   <p class="note" id="footNote"></p>
 </main>
 <footer>
-  <a href="https://github.com/mosiam3/v2rayN-custom/releases/latest" target="_blank" rel="noopener" data-i18n="customV2rayN">دانلود نسخهٔ سفارشی v2rayN برای ویندوز (تست تأخیر یکی‌یکی)</a>
-     · <a href="admin.html" target="_blank" rel="noopener">مدیریت فرستنده‌ها</a>
+  <a href="admin.html" target="_blank" rel="noopener">مدیریت فرستنده‌ها</a>
        · <a href="preview-overlay.html" target="_blank" rel="noopener">پیش‌نمایش ۱۸ ایده (منوی شناور)</a>
 </footer>
 <div id="toast"></div>
@@ -246,7 +245,7 @@ const I18N = {
     sortNewest:"جدیدترین", sortLastTested:"تازه تست‌شده",
     total:"کل کانفیگ‌ها", healthyStat:"سالم", deadStat:"مرده", untestedStat:"تست‌نشده",
     cloud:"تست ابری", copyOne:"کپی", view:"مشاهده",
-    customV2rayN:"دانلود نسخهٔ سفارشی v2rayN برای ویندوز (تست تأخیر یکی‌یکی)" },
+ },
   en: { all:"All", healthy:"Healthy", stable:"Stable", unstable:"Unstable", dead:"Dead", untested:"Untested",
     operator:"Operator", operatorGlobal:"Global", operatorGlobalHint:"Tests from outside Iran", operatorAdsl:"Internal tests coming soon",
     operatorIrancell:"Irancell · internal tests coming soon", operatorHamrahAval:"HamrahAval · internal tests coming soon",
@@ -262,7 +261,7 @@ const I18N = {
     sortNewest:"Newest", sortLastTested:"Recently tested",
     total:"Total configs", healthyStat:"Healthy", deadStat:"Dead", untestedStat:"Untested",
     cloud:"cloud test", copyOne:"Copy", view:"View",
-    customV2rayN:"Download custom v2rayN for Windows (one-at-a-time real ping)" }
+ }
 };
 
 const lang = "fa";
@@ -768,6 +767,7 @@ document.addEventListener("keydown", (event) => {
 applyLang();
 load();
 setInterval(renderRefreshMeta, 1000);
+
 </script>
 </body>
 </html>
