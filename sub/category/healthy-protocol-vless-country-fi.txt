@@ -1,0 +1,1 @@
+vless://bc28780a-98a3-409f-9343-70bf2260f31e@196.240.7.8:443?mode=stream-one&path=%2Ffi&security=tls&alpn=h2&encryption=none&insecure=0&host=bc28780a.ferrin.uk&fp=firefox&type=xhttp&allowInsecure=0&sni=bc28780a.ferrin.uk#%E2%98%86%20545ms%20VLESS%20FI%20%5B%F0%9F%87%B7%F0%9F%87%BA%5Dt.me%2FConfigsHub

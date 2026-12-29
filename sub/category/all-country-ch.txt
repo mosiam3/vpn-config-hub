@@ -1,1 +1,2 @@
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@134.195.199.54:19999#%E2%98%86%20420ms%20SS%20CH%20%5B%F0%9F%87%A8%F0%9F%87%AD%5Dt.me%2FConfigsHub
 vless://43875cea-4940-4e9c-8362-b3858171968f@143.246.202.102:8010?security=tls&sni=ch2.skskks.top&alpn=h2&fp=chrome&type=xhttp&path=/xh&host=ch2.skskks.top&mode=auto&packetEncoding=xudp&encryption=none#%E2%98%86%201198ms%20VLESS%20CH%20%5B%F0%9F%87%A8%F0%9F%87%AD%5Dt.me%2FConfigsHub
