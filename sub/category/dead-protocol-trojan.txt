@@ -109,3 +109,6 @@ trojan://mitivpn@mitivpn-2.miti.lifestyle:443?pcs=269860ac87ec93b0940ffdda080a56
 trojan://ca71cf46-cebd-42f1-8c1f-42f60dac6246@sclass-c2.catcat321.com:20003?security=tls&sni=hk.catxstar.com&type=tcp&headerType=none#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://f2ndj386372kjaxh@v2b.irfast.isroot.in:25403?alpn=h2,http/1.1&fp=chrome&security=tls&sni=&type=tcp#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://MiTiVPN@151.101.56.6:443?path=%2FMiTiVPN%3DfL&security=tls&alpn=http%2F1.1&host=esalat-mitivpn.global.ssl.fastly.net&fp=firefox&type=ws&sni=ssl.fastly.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://22705007-a023-4356-a056-19b2817e44f8@begof-qua3.shsshbssvsb.workers.dev:443?path=%2Fstream%2FDEVCOP%2F19b2817e44f8%2Floc-0%3Fed%3D2048&security=tls&insecure=0&host=begof-qua3.shsshbssvsb.workers.dev&fp=safari&type=ws&allowInsecure=0&sni=begof-qua3.shsshbssvsb.workers.dev#%C2%B7%20--%20TROJAN%20filembad-134
+trojan://CiK7coMJSTGbfhRFYJGCDJQM@eu1.px.enzonic.com:21402?security=tls&alpn=h2,http/1.1&insecure=0&headerType=none&type=tcp&allowInsecure=0&sni=eu1.px.enzonic.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://e0e09a65-9868-43de-9265-0af95e8b4dd8@trj.thugiping.com:443?security=tls&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=grmtrj.thugiping.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
