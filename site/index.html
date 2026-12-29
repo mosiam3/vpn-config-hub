@@ -60,11 +60,6 @@
   details.help li{margin:6px 0;color:var(--mut);line-height:1.9}
   details.help code{background:#0a0f1e;border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--txt);direction:ltr;display:inline-block}
   #toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(50%);background:var(--acc);color:#04150a;font-weight:700;padding:11px 20px;border-radius:999px;display:none;z-index:9}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
-  .modal.hidden{display:none}
-  .modal-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:420px;width:100%;text-align:center}
-  .modal-box p{margin:0 0 14px;line-height:1.8;color:var(--txt)}
-  .modal-box button{background:var(--acc);color:#04150a;border:none;border-radius:10px;padding:8px 22px;font-weight:700;cursor:pointer}
   .empty{color:var(--mut);text-align:center;padding:40px 10px}
   .skeleton{position:relative;display:block;overflow:hidden;background:#1b2740;border-radius:7px}
   .skeleton::after{position:absolute;inset:0;content:"";transform:translateX(-100%);background:linear-gradient(100deg,transparent 20%,#ffffff20 48%,transparent 76%);animation:skeleton-shimmer 1.5s infinite}
@@ -224,17 +219,9 @@
   <p class="note" id="footNote"></p>
 </main>
 <footer>
-  <a class="app-download" href="https://github.com/mosiam3/v2rayN-custom/releases/latest" target="_blank" rel="noopener" data-i18n="customV2rayN">دانلود نسخهٔ سفارشی v2rayN برای ویندوز (تست تأخیر یکی‌یکی)</a>
-     · <a class="app-download" href="https://github.com/mosiam3/v2rayNG-custom/releases/latest" target="_blank" rel="noopener" data-i18n="customV2rayNG">دانلود نسخهٔ سفارشی v2rayNG برای اندروید (تست تأخیر یکی‌یکی)</a>
-     · <a href="admin.html" target="_blank" rel="noopener">مدیریت فرستنده‌ها</a>
+  <a href="admin.html" target="_blank" rel="noopener">مدیریت فرستنده‌ها</a>
        · <a href="preview-overlay.html" target="_blank" rel="noopener">پیش‌نمایش ۱۸ ایده (منوی شناور)</a>
 </footer>
-<div id="appDownloadModal" class="modal hidden" role="dialog" aria-modal="true">
-  <div class="modal-box">
-    <p data-i18n="appDownloadMsg">تجربهٔ شما از استفاده از کانفیگ‌های به‌اشتراک‌گذاشته‌شده توسط کدآرا، برای بهتر کردن اپ برای همه استفاده خواهد شد.</p>
-    <button id="appDownloadOk" type="button">باشه</button>
-  </div>
-</div>
 <div id="toast"></div>
 
 <script>
@@ -258,9 +245,7 @@ const I18N = {
     sortNewest:"جدیدترین", sortLastTested:"تازه تست‌شده",
     total:"کل کانفیگ‌ها", healthyStat:"سالم", deadStat:"مرده", untestedStat:"تست‌نشده",
     cloud:"تست ابری", copyOne:"کپی", view:"مشاهده",
-    customV2rayN:"دانلود نسخهٔ سفارشی v2rayN برای ویندوز (تست تأخیر یکی‌یکی)",
-    customV2rayNG:"دانلود نسخهٔ سفارشی v2rayNG برای اندروید (تست تأخیر یکی‌یکی)",
-    appDownloadMsg:"تجربهٔ شما از استفاده از کانفیگ‌های به‌اشتراک‌گذاشته‌شده توسط کدآرا، برای بهتر کردن اپ برای همه استفاده خواهد شد." },
+ },
   en: { all:"All", healthy:"Healthy", stable:"Stable", unstable:"Unstable", dead:"Dead", untested:"Untested",
     operator:"Operator", operatorGlobal:"Global", operatorGlobalHint:"Tests from outside Iran", operatorAdsl:"Internal tests coming soon",
     operatorIrancell:"Irancell · internal tests coming soon", operatorHamrahAval:"HamrahAval · internal tests coming soon",
@@ -276,9 +261,7 @@ const I18N = {
     sortNewest:"Newest", sortLastTested:"Recently tested",
     total:"Total configs", healthyStat:"Healthy", deadStat:"Dead", untestedStat:"Untested",
     cloud:"cloud test", copyOne:"Copy", view:"View",
-    customV2rayN:"Download custom v2rayN for Windows (one-at-a-time real ping)",
-    customV2rayNG:"Download custom v2rayNG for Android (one-at-a-time real ping)",
-    appDownloadMsg:"Your experience using configs shared by Codeara will be used to make the app better for everyone." }
+ }
 };
 
 const lang = "fa";
@@ -785,22 +768,6 @@ applyLang();
 load();
 setInterval(renderRefreshMeta, 1000);
 
-// Creative popup before downloading the custom apps.
-document.querySelectorAll(".app-download").forEach((link) => {
-  link.addEventListener("click", (e) => {
-    e.preventDefault();
-    const target = link.href;
-    const modal = $("#appDownloadModal");
-    modal.classList.remove("hidden");
-    $("#appDownloadOk").onclick = () => {
-      modal.classList.add("hidden");
-      window.open(target, "_blank", "noopener");
-    };
-  });
-});
-$("#appDownloadModal").addEventListener("click", (e) => {
-  if (e.target.id === "appDownloadModal") $("#appDownloadModal").classList.add("hidden");
-});
 </script>
 </body>
 </html>
