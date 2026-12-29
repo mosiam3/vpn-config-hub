@@ -3427,13 +3427,6 @@ trojan://Z3FSA9weaaRYpN89weaaRYpN89weaaRYpN80CDYFOxS5TSBqlCyAaXzaXzc7ZpngISBqlCy
 trojan://ZVqSTHcLasKIKGnzjnr8aHRPATiaTj5U@scottie.golfland.club:443?security=tls&type=tcp&headerType=none#%C2%B7%20--%20TROJAN%20AU
 trojan://ZY07256934@closing-crow.rooster465.autos:443?security=tls#%C2%B7%20--%20TROJAN%20KR
 trojan://%E5%AE%B9%E8%A7%A3%E6%9E%90%E9%94%99%E8%AF%AFtrojan@enough-basilisk.rooster465.autos:443?sni=enough-basilisk.rooster465.autos&type=tcp#%C2%B7%20--%20TROJAN%20PL
-trojan://humanity@141.193.213.172:443?path=/assignment&security=tls&insecure=0&host=www.calmlunch.com&ech=ip.gs+udp://8.8.8.8&type=ws&allowInsecure=0&sni=www.calmlunch.com#%C2%B7%20--%20TROJAN%20%40prrofile_purple
-trojan://humanity@8.47.69.0:443?path=/assignment&security=tls&alpn=http/1.1&insecure=0&host=www.pleadcourt.org&type=ws&allowInsecure=0&sni=www.pleadcourt.org#%C2%B7%20--%20TROJAN%20%40Tarkshodeh
-trojan://uAr_Uq9D-o_fL-WLtpNPJA@ipfaast4.kingmna.com:443?mode=auto&pcs=cd6e838b9bfe31cab8b3d5c858b0d6223fe84ece236c1fdb281be93c302e1e6e&path=/&security=tls&insecure=0&host=w6ztt3rt1uzl.global.ssl.fastly.net&fp=chrome&type=xhttp&allowInsecure=0&sni=office.net#%C2%B7%20--%20TROJAN%20%40mehrosaboran
-trojan://8b6daf15-8342-482d-b894-1239fd98ce7f@149.56.141.11:443?security=tls#%C2%B7%20--%20TROJAN%20%F0%9F%87%A8%F0%9F%87%A6CA-149.56.141.11-3598
-trojan://20ba0c60-0133-11f1-95ef-1239d0255272@172.64.152.23:443?path=/howdy&security=tls&insecure=1&host=uk1.test3.net&type=ws&allowInsecure=1&sni=uk1.test3.net#%C2%B7%20--%20TROJAN%20%40KAFING_2
-trojan://WvH8ooM9hom4KOOJHFJz1x5umE0aV4R0@43.156.36.253:443?sni=43.156.36.253&allowInsecure=1&type=tcp&fp=chrome#%C2%B7%20--%20TROJAN%20%F0%9F%87%B8%F0%9F%87%AC10
-trojan://16bcc187-a1a0-4b8a-8b69-627f38b7cc0d@15.235.197.4:80?security=tls&sni=getandroid.com#%C2%B7%20--%20TROJAN%20%F0%9F%87%B8%F0%9F%87%ACSG-15.235.197.4-7906
 trojan://humanity@45.128.76.242:443?path=/assignment&security=tls&alpn=http/1.1&insecure=0&host=www.trusteeforward.com&type=ws&allowInsecure=0&sni=www.trusteeforward.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://TgTrWOUNeU@66.33.22.242:30797?security=reality&pbk=RJ0RY863D8N8ntZJhZ_79rNb8BrKxZ2Tn-pr1W9iBEQ&headerType=&fp=chrome&spx=/&type=tcp&sni=is1-ssl.mzstatic.com&sid=16#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://UX82473651@185.14.47.138:443?security=tls&insecure=0&headerType=none&type=tcp&allowInsecure=0&sni=peaceful-lamprey.otter826.click#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
