@@ -9,8 +9,16 @@
     --bg:#0b1220; --panel:#111a2e; --panel2:#16223c; --line:#223158; --txt:#e6edf7; --mut:#8fa3c4;
     --grn:#34d399; --amb:#fbbf24; --red:#f87171; --blu:#60a5fa; --acc:#22c55e;
   }
+  @font-face{
+    font-family:"Vazirmatn";
+    src:url("./assets/fonts/Vazirmatn-VF.woff2") format("woff2");
+    font-style:normal;
+    font-weight:100 900;
+    font-display:swap;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--txt)}
+  button,input,select,textarea{font-family:inherit}
+  body{margin:0;font-family:"Vazirmatn",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--txt)}
   header{background:linear-gradient(180deg,#0e1730,#0b1220);border-bottom:1px solid var(--line)}
   .wrap{max-width:1080px;margin:0 auto;padding:18px 16px}
   .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}

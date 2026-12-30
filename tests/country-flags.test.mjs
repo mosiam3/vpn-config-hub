@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 
@@ -25,4 +25,11 @@ test("country labels include a flag emoji and retain the country code", () => {
 
 test("invalid country codes do not produce a misleading flag", () => {
   assert.equal(context.countryLabel("invalid"), "??");
+});
+
+test("dashboard uses its bundled Vazirmatn font for text and controls", () => {
+  const fontUrl = new URL("../site/assets/fonts/Vazirmatn-VF.woff2", import.meta.url);
+  assert.ok(existsSync(fontUrl));
+  assert.match(dashboard, /font-family:"Vazirmatn",system-ui/);
+  assert.match(dashboard, /button,input,select,textarea\{font-family:inherit\}/);
 });
