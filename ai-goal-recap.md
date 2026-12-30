@@ -1,48 +1,59 @@
-# AI Goal Recap
+# AI Goal Recap: VPN Config Hub and Custom Clients
 
-This file records the product goals and implementation constraints for the next agent working on VPN Config Hub and its related client projects.
+This handoff summarizes the user's goals, published work, and open tasks for the next agent. Preserve measurement provenance and be clear about what has actually been tested.
 
 ## Product direction
 
-VPN Config Hub is a public-facing dashboard for collecting, testing, and presenting VPN configurations and their measured performance. It is not a replacement for the discontinued desktop/mobile VPN app. The user is interested in keeping the dashboard and its measurement integrations useful, while letting a client app use real test results to choose a responsive server.
+VPN Config Hub collects VPN configurations, tests them in the cloud, and presents a dashboard and subscriptions. Cloud measurements and user-device/operator measurements are different data sources; do not present them as interchangeable or let user reports masquerade as cloud tests.
 
-## Dashboard work already published
+The user wants operator views for Global, ADSL, Irancell, and Hamrah Aval. The selected operator should govern displayed classifications and the configurations used by subscription links, copy, download, and Hiddify actions. The former bespoke desktop/mobile VPN app is discontinued; do not restart that project. The current client efforts are the independent custom Windows v2rayN and Android v2rayNG repositories.
 
-The latest dashboard work is on both `main` and `feeds`:
+## VPN Config Hub work already published
 
-- Show no more than five configurations initially, with a “See more” control for the rest.
-- Make action buttons responsive and use available row width without overflowing the page.
-- Remove the search bar and center the statistics and category rows.
-- Replace unprofessional or AI-sounding Persian copy and remove unnecessary UX-draft artifacts.
+Repository: `mosiam3/vpn-config-hub`.
 
-Keep these layout and copy decisions intact unless the user requests a change.
+- Operator-aware subscription filtering and output were previously implemented on `main`.
+- The dashboard footer links to the custom Windows v2rayN download.
+- Recent dashboard updates on `main` and `feeds`: show at most five configurations initially with “See more”; make row actions responsive without horizontal overflow; remove search; center statistics and categories; replace unprofessional/AI-sounding Persian copy and remove unnecessary UX drafts.
+- The latest Pages deployment succeeded; the latest reported dashboard test run passed 44 tests.
+- Live page: <https://mosiam3.github.io/vpn-config-hub/>.
 
-## Android v2rayNG direction
+Keep the current dashboard layout and copy decisions unless the user asks to change them.
 
-The user wants an opt-in, low-impact Android workflow that uses the phone's own Irancell mobile-data allowance between 2:00 and 7:00 a.m. Tehran time:
+## Custom Windows v2rayN work
 
-- Test one configuration at a time, rather than running a concurrent batch that can slow an older phone.
-- Test the selected subscription/group, order results by measured delay, and request a connection to the fastest successful configuration.
-- Allow a manual “test all and connect” action in Settings, plus an opt-in automatic scan when the app is opened during the test window.
-- Share results with Hub using hashed configuration identifiers, not raw configuration strings.
-- Ask Android's existing VPN permission flow to connect; the app cannot silently grant that OS-level permission.
+Repository: `mosiam3/v2rayN-custom`, a standalone customization based on upstream v2rayN 7.25.6.
 
-Implementation of this flow was pushed to `mosiam3/v2rayNG-custom` on `master` as commit `254d1932` and requests a `v2.4.9.9` release. Check the Actions run and release status before telling the user it is available. No physical-device or Irancell-network test has been performed.
+- Real-ping batch size is configurable (default 1), automatic Real ping can scan groups on a configurable interval while the app is open, and the default profile order is Delay.
+- A Windows x64 release workflow is published. The last recorded release is `custom-v7.25.6.2`, linked from the dashboard footer.
+- Earlier validation reported 134 tests passing and successful WPF Windows-target and Avalonia builds.
 
-Important limits to communicate:
+The user requested three in-client send buttons for ADSL, Irancell, and Hamrah Aval. Before sending, show one compact group-level preview with the source title and successful/failed ping counts, then ask for confirmation. Do not require per-config review or silently upload. Verify the operator only if a reliable method exists; otherwise clearly mark it as user-selected/unverified.
 
-- Carrier identity is not verified by the app. The user must ensure an Irancell SIM is active and that the phone is using cellular data directly, not Wi-Fi or another VPN.
-- The scan starts when the app is opened in the configured time window (or the manual Settings action is used); it does not independently wake the app at 2:00 a.m.
-- Probes are sequential and the scan stops starting new tests before 7:00 a.m. Large groups may not finish in one window.
-- Reports are sent as rate-limited batches; if there is not enough time before the window closes, some results may remain unreported.
+Check the current Windows repository before claiming these send buttons exist or implementing them. Keep uploads privacy-preserving: no raw configs, credentials, share links, submitter identifiers, or unnecessary network details. Failed pings must remain explicit.
 
-## Windows v2rayN integration request
+## Measurement reporting API
 
-The user previously requested a customized Windows v2rayN download link in the Hub footer and three in-client result-sharing buttons (ADSL, Irancell, and Hamrah Aval). Sharing should show only a concise source title and positive/negative ping counts, then ask for confirmation; do not require reviewing each configuration. Verify the operator only if the client can do so reliably; otherwise label it as user-selected/unverified. Check the current Windows fork and dashboard before claiming this is implemented.
+The Hub repository contains `site/api/report.js`. The existing endpoint is described as accepting at most 300 rows per request and rate-limiting to 240 rows per minute. The Android client batches 180 rows and waits at least 61 seconds between successful uploads. Verify the current API implementation and deployment configuration before changing this contract.
 
-## Working principles
+Keep locally submitted measurements identifiable by operator and provenance, separate from cloud results, and subject to validation/aggregation. Do not imply that one device's result is independently verified or represents a whole carrier.
 
-- Do not revive the discontinued VPN app; the current client direction is the customized Android v2rayNG app.
-- Preserve measured-delay sorting and sequential probing as explicit product requirements.
-- Be clear about what is tested on a real phone/network versus what is only covered by CI.
-- Do not claim Irancell verification, complete overnight scans, or automatic Android VPN permission that the platform cannot guarantee.
+## Android v2rayNG work in progress
+
+Repository: `mosiam3/v2rayNG-custom`, branch `master`. Sequential best-server scan code was pushed as commit `254d1932`. Workflow run `52654433488` was launched for stable release `v2.4.9.9`; check its final result and the release assets before telling the user the APK is available.
+
+The requested opt-in flow uses the phone's own mobile data between 2:00 and 7:00 a.m. Tehran time:
+
+- Test the selected subscription/group one configuration at a time to minimize load on older phones.
+- Sort tested configurations by measured delay, upload hashed configuration IDs and results, choose the lowest successful delay, and request connection through Android's normal VPN permission flow.
+- Provide a manual “test all and connect” action in Settings and an opt-in automatic scan when the app is opened during the window.
+- Stop starting probes before 7:00 a.m. Large groups may not finish in one window; rate limits may also prevent every result from uploading before the cutoff.
+
+Important limits: the app cannot verify that the active carrier is Irancell; the user must ensure the Irancell SIM is active and the phone is using direct cellular data rather than Wi-Fi or another VPN. The scan does not independently wake the app at 2:00 a.m. No physical-device or Irancell-network test has been performed. Android may require the user to approve VPN access before connecting.
+
+## Current next steps
+
+1. Check Android workflow `52654433488`; fix any test/build failures, then verify the stable `v2.4.9.9` release and APK assets.
+2. Install on a physical Android device and test sequential probing, cutoff/cancellation, report upload, delay sorting, best-server selection, and Android's VPN permission/connect flow on Irancell cellular data.
+3. Inspect the current Windows v2rayN repository and the Hub API before implementing its three send buttons and group-level confirmation. Add tests for counts, confirmation, unavailable operator verification, and preventing raw-config upload.
+4. Keep this recap current when release status, implementation status, or validation results change.
