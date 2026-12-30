@@ -337,7 +337,11 @@ function categorySubscriptionUrl() {
 
 function countryLabel(country) {
   const code = String(country ?? "").toUpperCase();
-  return /^[A-Z]{2}$/.test(code) ? code : "??";
+  if (!/^[A-Z]{2}$/.test(code)) return "??";
+  const flag = code === "UK"
+    ? "🇬🇧"
+    : [...code].map((letter) => String.fromCodePoint(0x1f1e6 + letter.charCodeAt(0) - 65)).join("");
+  return `${flag} ${code}`;
 }
 
 // A source is shown by its short name, never by a long link.
