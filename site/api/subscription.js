@@ -50,13 +50,14 @@ function operatorLink(config, operator) {
 }
 
 function filterConfigs(data, { status = "all", protocol = "all", country = "all", sort = "best", q = "", operator = "global", source = "all" } = {}) {
+  const statuses = Array.isArray(status) ? status : String(status).split(",");
   const configs = [...(data.configs || []), ...(data.others || [])];
   const matches = configs.filter((config) => {
     const configStatus = statusFor(config, operator);
     const healthy = (configStatus === "stable" || configStatus === "unstable") &&
       String(testFor(config, operator).history || "").endsWith("1");
-    if (status === "healthy" && !healthy) return false;
-    if (status !== "all" && status !== "healthy" && configStatus !== status) return false;
+    if (!statuses.includes("all") && !statuses.some((selected) =>
+      selected === "healthy" ? healthy : configStatus === selected)) return false;
     if (protocol !== "all" && config.protocol !== protocol) return false;
     if (country !== "all" && String(config.country || "").toLowerCase() !== country) return false;
     if (source !== "all" && String(config.sourceChannel ?? "") !== source) return false;
@@ -92,14 +93,17 @@ async function handler(req, res) {
   }
 
   const params = new URL(req.url, "https://vpn-config-hub.invalid").searchParams;
-  const status = params.get("status") || "healthy";
+  const statuses = [...new Set((params.get("status") || "healthy").split(","))];
+  const status = statuses.length === 1 ? statuses[0] : statuses;
   const protocol = (params.get("protocol") || "all").toLowerCase();
   const country = (params.get("country") || "all").toLowerCase();
   const sort = params.get("sort") || "best";
   const q = (params.get("q") || "").trim().toLowerCase();
   const operator = (params.get("operator") || "global").toLowerCase();
   const source = (params.get("source") || "all").trim();
-  if (!STATUSES.has(status) || !OPERATORS.has(operator) || !/^[a-z0-9-]{1,20}$/.test(protocol) ||
+  if (!statuses.length || statuses.some((value) => !STATUSES.has(value)) ||
+      (statuses.includes("all") && statuses.length !== 1) ||
+      !OPERATORS.has(operator) || !/^[a-z0-9-]{1,20}$/.test(protocol) ||
       !/^(all|[a-z0-9-]{1,8})$/.test(country) || !SORTS.has(sort) || q.length > 100 ||
       (source !== "all" && source.length > 200)) {
     return writeError(res, 400, "Invalid subscription filters");

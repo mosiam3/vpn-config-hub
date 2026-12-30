@@ -183,6 +183,45 @@ test("dynamic subscription applies status, protocol, country, and search filters
   }
 });
 
+test("dynamic subscription includes any selected status", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    configs: [
+      { link: "vless://stable", status: "stable", history: "111", protocol: "vless", name: "Stable" },
+      { link: "vless://unstable", status: "unstable", history: "101", protocol: "vless", name: "Unstable" },
+    ],
+    others: [
+      { link: "vless://dead", status: "dead", history: "00", protocol: "vless", name: "Dead" },
+      { link: "vless://untested", status: "untested", history: "", protocol: "vless", name: "Untested" },
+    ],
+  }));
+  const response = {
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    end(body) { this.body = body; },
+  };
+  try {
+    await subscriptionHandler({ method: "GET", url: "/api/subscription?status=stable,dead" }, response);
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(
+      Buffer.from(response.body.trim(), "base64").toString().split("\n"),
+      ["vless://stable", "vless://dead"],
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("dynamic subscription rejects combining all with another status", async () => {
+  const response = {
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    end(body) { this.body = body; },
+  };
+  await subscriptionHandler({ method: "GET", url: "/api/subscription?status=all,dead" }, response);
+  assert.equal(response.statusCode, 400);
+});
+
 test("operator subscription reclassifies every config from that operator's own test history", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response(JSON.stringify({

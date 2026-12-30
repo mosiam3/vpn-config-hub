@@ -19,15 +19,14 @@
   .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
   .top-actions #refreshMeta{margin:0}
   .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px;color:var(--txt);text-align:start;font:inherit;cursor:pointer}
+  .stat:hover,.stat:focus-visible{border-color:var(--blu);outline:none}
+  .stat.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:#10283a}
   .stat b{font-size:20px;display:block}
   .stat span{color:var(--mut);font-size:12px}
   .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
   select,input[type=search]{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px}
   input[type=search]{flex:1;min-width:180px}
-  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .tab{background:var(--panel);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px}
-  .tab.on{background:var(--acc);color:#04150a;border-color:var(--acc);font-weight:700}
   .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-size:14px}
   .btn:hover{border-color:var(--blu)}
@@ -67,7 +66,6 @@
   .stat .skeleton{margin-bottom:7px}
   .skeleton-number{width:62px;height:22px}
   .skeleton-label{width:76px;height:12px;margin-bottom:0!important}
-  .skeleton-tab{height:32px;width:82px;border-color:transparent;background:#1b2740}
   .skeleton-trigger{height:42px;width:100%;border-radius:10px}
   .skeleton-card{min-height:88px;padding:12px 14px}
   .skeleton-row{display:flex;align-items:center;gap:10px}
@@ -131,8 +129,6 @@
     .sub-action{justify-content:center;min-width:0;padding-inline:10px}
     .sub-action code{display:none}
     #hiddifyBtn{grid-column:auto;text-align:center}
-    .tabs{flex-wrap:nowrap;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
-    .tab{white-space:nowrap}
     .dropdown-menu{position:fixed;inset-inline:14px;top:50%;transform:translateY(-50%);width:auto;max-width:none;max-height:72vh;padding:8px;box-shadow:0 18px 48px #000b}
     .dropdown-options{max-height:calc(72vh - 56px)}
     .card{padding:12px}
@@ -146,8 +142,6 @@
     .actions{grid-template-columns:minmax(0,1fr)}
     .sub-action{font-size:12px;padding:9px 7px}
     #hiddifyBtn{grid-column:auto}
-    .tabs{margin-inline:-4px}
-    .tab{padding:7px 12px}
     .row .badge{order:0}
     .row .lat{order:1}
     .row .nm{order:2;flex-basis:calc(100% - 12px)}
@@ -174,7 +168,6 @@
   <div class="stats" id="stats"></div>
   <div class="banner" id="demoBanner" data-i18n="demo">حالت نمایشی: data.json پیدا نشد و داده نمونه نشان داده می‌شود. این لینک‌ها واقعی نیستند.</div>
 
-  <div class="tabs" id="statusTabs"></div>
   <div class="toolbar">
     <input type="search" id="q" placeholder="جستجو در نام، هاست، کشور، منبع…">
     <div class="dropdown" id="operatorDropdown"></div>
@@ -284,7 +277,7 @@ const DEMO = {
 let DATA = null;          // {configs:[healthy], others:[...]}
 let ALL = [];             // merged
 let isDemo = false;
-const state = { status: "healthy", operator: "global", protocol: "all", country: "all", source: "all", q: "", sort: "best", limit: PAGE };
+const state = { statuses: ["healthy"], operator: "global", protocol: "all", country: "all", source: "all", q: "", sort: "best", limit: PAGE };
 
 function ago(ts) {
   if (!ts) return t("never");
@@ -312,16 +305,17 @@ function subBase() {
 }
 function categorySubscriptionUrl() {
   if (!filtered().length) return null;
-  if (state.operator === "global" && !state.q && state.sort === "best" && state.status !== "all" && state.source === "all") {
+  const status = state.statuses.length ? state.statuses.join(",") : "all";
+  if (state.operator === "global" && !state.q && state.sort === "best" && state.statuses.length === 1 && state.source === "all") {
     const key = [
-      state.status,
+      state.statuses[0],
       ...(state.protocol === "all" ? [] : [`protocol-${state.protocol}`]),
       ...(state.country === "all" ? [] : [`country-${state.country.toLowerCase()}`]),
     ].join("-").replace(/[^a-z0-9-]/g, "");
     return `${subBase()}sub/category/${key}.base64.txt`;
   }
   const url = new URL("api/subscription", subBase());
-  url.searchParams.set("status", state.status);
+  url.searchParams.set("status", status);
   url.searchParams.set("operator", state.operator);
   url.searchParams.set("protocol", state.protocol);
   url.searchParams.set("country", state.country);
@@ -465,8 +459,8 @@ function configLink(c) {
 
 function filtered() {
   let rows = ALL.slice();
-  if (state.status === "healthy") rows = rows.filter(healthyFor);
-  else if (state.status !== "all") rows = rows.filter((c) => statusFor(c) === state.status);
+  if (state.statuses.length) rows = rows.filter((c) =>
+    state.statuses.some((status) => status === "healthy" ? healthyFor(c) : statusFor(c) === status));
   if (state.protocol !== "all") rows = rows.filter((c) => c.protocol === state.protocol);
   if (state.country !== "all") rows = rows.filter((c) => c.country === state.country);
   if (state.source !== "all") rows = rows.filter((c) => String(c.sourceChannel ?? "") === state.source);
@@ -499,30 +493,33 @@ function renderStats() {
   }
   const c = DATA.counts || {};
   const items = [
-    [state.operator === "global" ? (c.total ?? ALL.length) : ALL.length, t("total")],
-    [state.operator === "global" ? (c.healthy ?? ALL.filter(isHealthy).length) : ALL.filter(healthyFor).length, t("healthyStat")],
-    [state.operator === "global" ? (c.stable ?? 0) : ALL.filter((item) => statusFor(item) === "stable").length, t("stable")],
-    [state.operator === "global" ? (c.unstable ?? 0) : ALL.filter((item) => statusFor(item) === "unstable").length, t("unstable")],
-    [state.operator === "global" ? (c.dead ?? 0) : ALL.filter((item) => statusFor(item) === "dead").length, t("deadStat")],
-    [state.operator === "global" ? (c.untested ?? 0) : ALL.filter((item) => statusFor(item) === "untested").length, t("untestedStat")],
+    ["all", state.operator === "global" ? (c.total ?? ALL.length) : ALL.length, t("total")],
+    ["healthy", state.operator === "global" ? (c.healthy ?? ALL.filter(isHealthy).length) : ALL.filter(healthyFor).length, t("healthyStat")],
+    ["stable", state.operator === "global" ? (c.stable ?? 0) : ALL.filter((item) => statusFor(item) === "stable").length, t("stable")],
+    ["unstable", state.operator === "global" ? (c.unstable ?? 0) : ALL.filter((item) => statusFor(item) === "unstable").length, t("unstable")],
+    ["dead", state.operator === "global" ? (c.dead ?? 0) : ALL.filter((item) => statusFor(item) === "dead").length, t("deadStat")],
+    ["untested", state.operator === "global" ? (c.untested ?? 0) : ALL.filter((item) => statusFor(item) === "untested").length, t("untestedStat")],
   ];
-  $("#stats").innerHTML = items.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  $("#stats").innerHTML = items.map(([status, count, label]) => {
+    const selected = status === "all" ? state.statuses.length === 0 : state.statuses.includes(status);
+    return `<button class="stat ${selected ? "on" : ""}" type="button" data-status="${status}" aria-pressed="${selected}"><b>${count}</b><span>${label}</span></button>`;
+  }).join("");
+  document.querySelectorAll("#stats [data-status]").forEach((button) => {
+    button.onclick = () => {
+      const status = button.dataset.status;
+      if (status === "all") state.statuses = [];
+      else if (state.statuses.includes(status)) state.statuses = state.statuses.filter((item) => item !== status);
+      else state.statuses = [...state.statuses, status];
+      state.limit = PAGE;
+      render();
+    };
+  });
   renderRefreshMeta();
 }
 
 function renderRefreshMeta() {
   if (!DATA) return;
   $("#refreshMeta").textContent = T("updated", elapsed(DATA.generatedAt));
-}
-
-function renderTabs() {
-  if (!DATA) {
-    $("#statusTabs").innerHTML = Array.from({ length: 6 }, () => '<span class="tab skeleton-tab skeleton" aria-hidden="true"></span>').join("");
-    return;
-  }
-  const tabs = [["healthy", t("healthy")], ["all", t("all")], ["stable", t("stable")], ["unstable", t("unstable")], ["dead", t("dead")], ["untested", t("untested")]];
-  $("#statusTabs").innerHTML = tabs.map(([v, l]) => `<button class="tab ${state.status === v ? "on" : ""}" data-v="${v}">${l}</button>`).join("");
-  document.querySelectorAll("#statusTabs .tab").forEach((b) => b.onclick = () => { state.status = b.dataset.v; state.limit = PAGE; render(); });
 }
 
 function renderSelects() {
@@ -591,7 +588,7 @@ function renderSelects() {
 }
 
 function render() {
-  renderStats(); renderTabs(); renderSelects();
+  renderStats(); renderSelects();
   if (!DATA) {
     $("#list").innerHTML = Array.from({ length: 5 }, () => `
       <article class="card skeleton-card" aria-hidden="true">
@@ -706,7 +703,7 @@ $("#downloadFiltered").onclick = () => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `vpn-configs-${state.status}.txt`;
+  link.download = `vpn-configs-${state.statuses.length ? state.statuses.join("-") : "all"}.txt`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
