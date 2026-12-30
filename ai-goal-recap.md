@@ -40,7 +40,7 @@ Keep locally submitted measurements identifiable by operator and provenance, sep
 
 ## Android v2rayNG work in progress
 
-Repository: `mosiam3/v2rayNG-custom`, branch `master`. Sequential best-server scan code was pushed as commit `254d1932`. Workflow run `52654433488` was launched for stable release `v2.4.9.9`; check its final result and the release assets before telling the user the APK is available.
+Repository: `mosiam3/v2rayNG-custom`, branch `master`. Sequential best-server scan code and a schedule-test fix are pushed through commit `c2c4a7f7`. Workflow run `52655001669` passed focused and full Play Store debug unit tests, Kotlin compilation, and debug assembly. Stable release `v2.4.9.9` was not published: `Decode Keystore` failed because the `APP_KEYSTORE_BASE64` GitHub Actions secret is unset, so the signing/build/release steps were skipped. The latest available release remains `v2.4.9.8`.
 
 The requested opt-in flow uses the phone's own mobile data between 2:00 and 7:00 a.m. Tehran time:
 
@@ -53,7 +53,8 @@ Important limits: the app cannot verify that the active carrier is Irancell; the
 
 ## Current next steps
 
-1. Check Android workflow `52654433488`; fix any test/build failures, then verify the stable `v2.4.9.9` release and APK assets.
-2. Install on a physical Android device and test sequential probing, cutoff/cancellation, report upload, delay sorting, best-server selection, and Android's VPN permission/connect flow on Irancell cellular data.
-3. Inspect the current Windows v2rayN repository and the Hub API before implementing its three send buttons and group-level confirmation. Add tests for counts, confirmation, unavailable operator verification, and preventing raw-config upload.
-4. Keep this recap current when release status, implementation status, or validation results change.
+1. Have the repository owner configure the existing matching Android signing keystore and credentials as GitHub Actions secrets (starting with `APP_KEYSTORE_BASE64`), then rerun `build.yml` for `v2.4.9.9`. Do not retrieve signing material from public repositories or switch to a different key.
+2. Verify the stable release and APK assets after signing succeeds.
+3. Install on a physical Android device and test sequential probing, cutoff/cancellation, report upload, delay sorting, best-server selection, and Android's VPN permission/connect flow on Irancell cellular data.
+4. Inspect the current Windows v2rayN repository and the Hub API before implementing its three send buttons and group-level confirmation. Add tests for counts, confirmation, unavailable operator verification, and preventing raw-config upload.
+5. Keep this recap current when release status, implementation status, or validation results change.
