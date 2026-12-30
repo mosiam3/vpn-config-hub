@@ -3716,3 +3716,6 @@ trojan://64de1de7-e3bb-3dc4-ab04-d1e601e18ac5@sub.xiaohouzi.club:16011?security=
 trojan://.ie4rghJuMkcf0oF@38.96.254.102:18509?sni=🔒#%C2%B7%20--%20TROJAN%2038.96.254.102
 trojan://dfbf0d67-f03d-4184-a224-c2d64a571f99@s1.hazz.win:12340?security=tls&sni=🔒#%C2%B7%20--%20TROJAN%20s1.hazz.win
 trojan://243eab52-9ac1-405c-887c-eb112c0985b8@sg02.trojanyyds.xyz:443?security=tls&amp;type=tcp&amp;headerType=none#%C2%B7%20--%20TROJAN%20sg02.trojanyyds.xyz
+trojan://.ie4rghJuMkcf0oF@38.96.254.102:18509?security=tls&sni=🔒#%C2%B7%20--%20TROJAN%2038.96.254.102
+trojan://e0d44ae7-cb7d-4acc-a8c0-9861a6f5eaad@51.91.11.29:80?security=tls&sni=asriran.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://miTivpn@151.101.56.90:443?security=tls&alpn=http/1.1&insecure=0&host=mitivpn---ss--s---mitivpn-66e.global.ssl.fastly.net&fp=chrome&type=ws&allowInsecure=0&sni=ssl.fastly.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
