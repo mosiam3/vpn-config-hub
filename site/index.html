@@ -98,15 +98,16 @@
   .dropdown-option:disabled:hover{background:transparent}
   .dropdown-option-label{display:flex;flex-direction:column;gap:2px}
   .dropdown-option-hint{color:var(--mut);font-size:11px;font-weight:400}
-  .actions{align-items:center;justify-content:space-between;gap:12px}
-  .actions-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .actions-group.end{margin-inline-start:auto;justify-content:flex-end}
+  .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px}
+  .actions-group{display:flex;align-items:stretch;gap:8px;flex-wrap:nowrap;min-width:0;width:100%}
+  .actions-group.end{margin-inline-start:0;justify-content:stretch}
+  .actions-group>.btn,.actions-group>.icon-action{flex:1 1 0;min-width:0;min-height:42px;text-align:center}
   .icon-action{width:42px;height:42px;display:inline-grid;place-items:center;flex:none;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:11px;cursor:pointer}
   .icon-action svg{width:18px;height:18px}
   .download-action svg{width:21px;height:21px}
   .icon-action:hover{border-color:var(--acc);color:var(--grn)}
   .icon-action:disabled{opacity:.45;cursor:default}
-  .sub-action{display:inline-flex;align-items:center;gap:9px;max-width:100%;text-decoration:none}
+  .sub-action{display:inline-flex;align-items:center;justify-content:center;gap:9px;max-width:100%;text-align:center;text-decoration:none}
   .sub-action code{max-width:min(45vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-size:11px;direction:ltr}
   .sub-action[aria-disabled=true]{opacity:.45;pointer-events:none}
   .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
@@ -123,8 +124,7 @@
     .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .stat{min-width:0;padding:9px 10px}
     .stat b{font-size:18px}
-    .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-    .actions-group{flex-wrap:nowrap}
+    .actions{grid-template-columns:minmax(0,1fr);gap:8px}
     .actions-group.end{margin-inline-start:0}
     .sub-action{justify-content:center;min-width:0;padding-inline:10px}
     .sub-action code{display:none}
