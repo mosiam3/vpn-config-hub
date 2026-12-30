@@ -189,3 +189,4 @@ trojan://243eab52-9ac1-405c-887c-eb112c0985b8@sg02.trojanyyds.xyz:443?security=t
 trojan://.ie4rghJuMkcf0oF@38.96.254.102:18509?security=tls&sni=🔒#%C2%B7%20--%20TROJAN%2038.96.254.102
 trojan://e0d44ae7-cb7d-4acc-a8c0-9861a6f5eaad@51.91.11.29:80?security=tls&sni=asriran.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://miTivpn@151.101.56.90:443?security=tls&alpn=http/1.1&insecure=0&host=mitivpn---ss--s---mitivpn-66e.global.ssl.fastly.net&fp=chrome&type=ws&allowInsecure=0&sni=ssl.fastly.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://31591f6d-a620-4d78-80c1-a2c1625f8192@43.200.1.210:443?security=tls&insecure=0&headerType=none&type=tcp&allowInsecure=0&sni=43.200.1.210#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
