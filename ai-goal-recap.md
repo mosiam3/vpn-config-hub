@@ -1,98 +1,59 @@
-# AI goal recap: VPN Config Hub and custom v2rayN
+# AI Goal Recap: VPN Config Hub and Custom Clients
 
-This handoff summarizes the user's goals, what is already published, and the next
-cross-repository task. Read this before making related changes.
+This handoff summarizes the user's goals, published work, and open tasks for the next agent. Preserve measurement provenance and be clear about what has actually been tested.
 
-## Product goal
+## Product direction
 
-VPN Config Hub collects VPN configs, tests them in the cloud, and serves a
-dashboard and subscriptions. Users also use v2rayN locally for Real ping
-measurements that reflect their own network. Global/cloud results and
-operator-specific results are different measurements and must not be presented
-as interchangeable.
+VPN Config Hub collects VPN configurations, tests them in the cloud, and presents a dashboard and subscriptions. Cloud measurements and user-device/operator measurements are different data sources; do not present them as interchangeable or let user reports masquerade as cloud tests.
 
-The user wants operator views for Global, ADSL, Irancell, and HamrahAval. Global
-uses tests from foreign/cloud IPs. Internal operator measurements should fill in
-over time. A selected operator should govern the displayed classifications and
-the configs used by subscription links, copy, download, and Hiddify actions.
+The user wants operator views for Global, ADSL, Irancell, and Hamrah Aval. The selected operator should govern displayed classifications and the configurations used by subscription links, copy, download, and Hiddify actions. The former bespoke desktop/mobile VPN app is discontinued; do not restart that project. The current client efforts are the independent custom Windows v2rayN and Android v2rayNG repositories.
 
-## Work already published
+## VPN Config Hub work already published
 
-### VPN Config Hub — `mosiam3/vpn-config-hub`
+Repository: `mosiam3/vpn-config-hub`.
 
-- Operator-aware subscription filtering and dashboard work was committed to
-  `main` (`9ff2b85`). This includes operator measurements, filtering and
-  operator-specific subscription output.
-- The dashboard footer links to the custom Windows v2rayN release.
-- The Pages `feeds` branch was updated and its latest build completed
-  successfully. The live page is
-  `https://mosiam3.github.io/vpn-config-hub/`.
-- The project's focused test suite passed: 21 tests.
+- Operator-aware subscription filtering and output were previously implemented on `main`.
+- The dashboard footer links to the custom Windows v2rayN download.
+- Recent dashboard updates on `main` and `feeds`: show at most five configurations initially with “See more”; make row actions responsive without horizontal overflow; remove search; center statistics and categories; replace unprofessional/AI-sounding Persian copy and remove unnecessary UX drafts.
+- The latest Pages deployment succeeded; the latest reported dashboard test run passed 44 tests.
+- Live page: <https://mosiam3.github.io/vpn-config-hub/>.
 
-### Custom v2rayN — `mosiam3/v2rayN-custom`
+Keep the current dashboard layout and copy decisions unless the user asks to change them.
 
-- This is a standalone public custom repository based on upstream v2rayN 7.25.6;
-  it is not an upstream fork.
-- Real ping batch size is configurable (default 1), automatic Real ping can
-  scan all groups on a configurable interval while v2rayN is open, and profiles
-  default to sorting by Delay.
-- A Windows x64 release workflow is published. Release
-  `custom-v7.25.6.2` completed successfully; its ZIP is linked from the
-  dashboard footer.
-- Earlier local validation reported 134 v2rayN tests passing and successful
-  WPF Windows-target and Avalonia builds.
+## Custom Windows v2rayN work
 
-## Agreed next feature: send local measurements to the hub
+Repository: `mosiam3/v2rayN-custom`, a standalone customization based on upstream v2rayN 7.25.6.
 
-The user likes three explicit send buttons in v2rayN, one each for **ADSL**,
-**Irancell**, and **HamrahAval**, with a send icon. Start with a deliberate
-button press after local Real ping; do not silently upload results.
+- Real-ping batch size is configurable (default 1), automatic Real ping can scan groups on a configurable interval while the app is open, and the default profile order is Delay.
+- A Windows x64 release workflow is published. The last recorded release is `custom-v7.25.6.2`, linked from the dashboard footer.
+- Earlier validation reported 134 tests passing and successful WPF Windows-target and Avalonia builds.
 
-Before sending, show one compact confirmation/preview for the whole selected
-source group or request:
+The user requested three in-client send buttons for ADSL, Irancell, and Hamrah Aval. Before sending, show one compact group-level preview with the source title and successful/failed ping counts, then ask for confirmation. Do not require per-config review or silently upload. Verify the operator only if a reliable method exists; otherwise clearly mark it as user-selected/unverified.
 
-- a short title identifying where the request comes from (for example, the
-  selected v2rayN group);
-- the count of successful/positive pings and failed/negative pings;
-- the selected destination operator and an explicit confirmation action.
+Check the current Windows repository before claiming these send buttons exist or implementing them. Keep uploads privacy-preserving: no raw configs, credentials, share links, submitter identifiers, or unnecessary network details. Failed pings must remain explicit.
 
-The user does **not** want to review configs individually. Operator verification
-is desirable if a trustworthy, low-friction method exists, but it is optional:
-do not block sending if verification is unavailable. Never label a
-user-selected operator as independently verified. If the operator cannot be
-verified, retain it as the user's selection.
+## Measurement reporting API
 
-Upload only measurements that can be matched safely to configs in the hub.
-Do not upload raw share links, credentials, or full configs. Define a stable,
-non-secret config identifier plus operator, latency/result, timestamp, and
-minimal source metadata. Treat failed pings explicitly and do not turn missing
-results into successful measurements. Avoid exposing submitter network details
-or personal identifiers in public feeds.
+The Hub repository contains `site/api/report.js`. The existing endpoint is described as accepting at most 300 rows per request and rate-limiting to 240 rows per minute. The Android client batches 180 rows and waits at least 61 seconds between successful uploads. Verify the current API implementation and deployment configuration before changing this contract.
 
-## Prerequisites and implementation notes
+Keep locally submitted measurements identifiable by operator and provenance, separate from cloud results, and subject to validation/aggregation. Do not imply that one device's result is independently verified or represents a whole carrier.
 
-- GitHub Pages is static and cannot accept POST requests. A receiving API with
-  authentication, validation, abuse protection, and a reviewed publication
-  path must exist before the v2rayN buttons can send data.
-- Keep the first iteration manual and opt-in. Automatic uploads may be
-  considered later only as an explicit setting.
-- Coordinate the API payload and config identity between these two repositories
-  before implementing either side. Account for duplicate configs and avoid
-  allowing uploaded reports to overwrite or masquerade as cloud tests.
-- Preserve separate operator histories/results; one user's measurement should
-  not silently become a trusted operator-wide truth. Consider aggregation and
-  provenance when surfacing submitted results.
-- The current custom build already has a Settings UI and a Windows release
-  workflow; use those existing patterns when extending it.
+## Android v2rayNG work in progress
+
+Repository: `mosiam3/v2rayNG-custom`, branch `master`. Sequential best-server scan code was pushed as commit `254d1932`. Workflow run `52654433488` was launched for stable release `v2.4.9.9`; check its final result and the release assets before telling the user the APK is available.
+
+The requested opt-in flow uses the phone's own mobile data between 2:00 and 7:00 a.m. Tehran time:
+
+- Test the selected subscription/group one configuration at a time to minimize load on older phones.
+- Sort tested configurations by measured delay, upload hashed configuration IDs and results, choose the lowest successful delay, and request connection through Android's normal VPN permission flow.
+- Provide a manual “test all and connect” action in Settings and an opt-in automatic scan when the app is opened during the window.
+- Stop starting probes before 7:00 a.m. Large groups may not finish in one window; rate limits may also prevent every result from uploading before the cutoff.
+
+Important limits: the app cannot verify that the active carrier is Irancell; the user must ensure the Irancell SIM is active and the phone is using direct cellular data rather than Wi-Fi or another VPN. The scan does not independently wake the app at 2:00 a.m. No physical-device or Irancell-network test has been performed. Android may require the user to approve VPN access before connecting.
 
 ## Current next steps
 
-1. Design and deploy an authenticated measurement-ingestion API; decide where
-   submissions are stored and how they are validated/aggregated.
-2. Agree a privacy-safe payload and config matching strategy across both repos.
-3. Add the three operator send buttons and the single group-level preview in
-   v2rayN, including the best-effort operator-verification status.
-4. Add API tests and v2rayN tests for success/failure counts, confirmation,
-   unavailable verification, and no raw-config upload.
-5. Publish a new custom Windows release and update/verify the dashboard link if
-   its target changes.
+1. Check Android workflow `52654433488`; fix any test/build failures, then verify the stable `v2.4.9.9` release and APK assets.
+2. Install on a physical Android device and test sequential probing, cutoff/cancellation, report upload, delay sorting, best-server selection, and Android's VPN permission/connect flow on Irancell cellular data.
+3. Inspect the current Windows v2rayN repository and the Hub API before implementing its three send buttons and group-level confirmation. Add tests for counts, confirmation, unavailable operator verification, and preventing raw-config upload.
+4. Keep this recap current when release status, implementation status, or validation results change.
