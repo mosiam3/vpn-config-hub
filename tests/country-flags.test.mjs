@@ -59,6 +59,13 @@ test("dashboard uses its bundled Vazirmatn font for text and controls", () => {
   assert.match(dashboard, /button,input,select,textarea\{font-family:inherit\}/);
 });
 
+test("custom time window accepts typed digits and uses centered Persian unit labels", () => {
+  assert.match(dashboard, /id="customTimeValue" type="text" inputmode="numeric"/);
+  assert.match(dashboard, /class="dropdown-custom-apply"[^>]*>\+<\/button>/);
+  assert.match(dashboard, /timeUnitHour:"ساعت", timeUnitDay:"روز", timeUnitWeek:"هفته"/);
+  assert.match(dashboard, /\.dropdown-custom-row select\{appearance:none;[^}]*text-align:center;text-align-last:center/);
+});
+
 test("status counts follow category filters but not status-tile selections", () => {
   const counts = () => JSON.parse(statsContext.categoryCounts());
   assert.deepEqual(counts(), { all: 5, healthy: 2, stable: 1, unstable: 2, dead: 1, untested: 1 });

@@ -107,8 +107,8 @@
   .dropdown-custom-row{display:flex;align-items:center;gap:7px;padding:9px 10px;border-top:1px solid var(--line);white-space:nowrap}
   .dropdown-custom-row.selected{background:var(--panel2);color:var(--grn)}
   .dropdown-custom-row input{width:58px;min-width:0;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 6px;text-align:center;direction:ltr}
-  .dropdown-custom-row select{min-width:54px;padding:6px 7px}
-  .dropdown-custom-apply{background:var(--acc);color:#04150a;border:0;border-radius:8px;padding:7px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .dropdown-custom-row select{appearance:none;width:58px;min-width:58px;padding:6px 2px;text-align:center;text-align-last:center;background-image:none}
+  .dropdown-custom-apply{width:34px;height:36px;display:grid;place-items:center;background:var(--acc);color:#04150a;border:0;border-radius:8px;padding:0;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
   .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px}
   .actions-group{display:flex;align-items:stretch;gap:8px;flex-wrap:nowrap;min-width:0;width:100%}
   .actions-group.end{margin-inline-start:0;justify-content:stretch}
@@ -251,7 +251,8 @@ const I18N = {
     refreshFailed:"دریافت داده‌ها ناموفق بود", refreshWait:"چند ثانیه صبر کنید و دوباره تلاش کنید",
     noSubscription:"برای این دسته کانفیگی نیست", copyFiltered:"کپی کانفیگ‌های فیلترشده", downloadFiltered:"دانلود کانفیگ‌های فیلترشده با فرمت TXT",
     timeWindow:"بازهٔ زمانی", timeAll:"همهٔ زمان‌ها", timeLastDay:"۲۴ ساعت گذشته", timeLastWeek:"۷ روز گذشته",
-    timeLast:"آخرین", timeUnit:"واحد زمان", timeApply:"اعمال", timeInvalid:"عدد باید بین ۱ تا ۹۹۹۹ باشد",
+    timeLast:"آخرین", timeUnit:"واحد زمان", timeUnitHour:"ساعت", timeUnitDay:"روز", timeUnitWeek:"هفته",
+    timeApply:"اعمال", timeInvalid:"عدد باید بین ۱ تا ۹۹۹۹ باشد",
     timeLastCustom:(n,u)=>`آخرین ${n}${u}`,
     total:"کل کانفیگ‌ها", healthyStat:"سالم", deadStat:"بی‌پاسخ", untestedStat:"تست‌نشده",
     cloud:"تست ابری", copyOne:"کپی", view:"مشاهده",
@@ -276,7 +277,8 @@ const I18N = {
     refreshFailed:"Could not refresh data", refreshWait:"Wait a few seconds before trying again",
     noSubscription:"No configs in this category", copyFiltered:"Copy filtered configs", downloadFiltered:"Download filtered configs as TXT",
     timeWindow:"Time window", timeAll:"All time", timeLastDay:"Last 24 hours", timeLastWeek:"Last 7 days",
-    timeLast:"Last", timeUnit:"Time unit", timeApply:"Apply", timeInvalid:"Enter a number from 1 to 9,999",
+    timeLast:"Last", timeUnit:"Time unit", timeUnitHour:"Hours", timeUnitDay:"Days", timeUnitWeek:"Weeks",
+    timeApply:"Apply", timeInvalid:"Enter a number from 1 to 9,999",
     timeLastCustom:(n,u)=>`Last ${n}${u}`,
     total:"Total configs", healthyStat:"Healthy", deadStat:"Unreachable", untestedStat:"Untested",
     cloud:"cloud test", copyOne:"Copy", view:"View",
@@ -648,19 +650,20 @@ function renderSelects() {
     customContent: `
       <div class="dropdown-custom-row${customWindow ? " selected" : ""}" role="group">
         <label for="customTimeValue">${esc(t("timeLast"))}</label>
-        <input id="customTimeValue" type="number" min="1" max="9999" step="1" placeholder="_" value="${esc(state.customTimeValue)}" aria-label="${esc(t("timeLast"))}">
+        <input id="customTimeValue" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="_" value="${esc(state.customTimeValue)}" aria-label="${esc(t("timeLast"))}">
         <select id="customTimeUnit" aria-label="${esc(t("timeUnit"))}">
-          <option value="h" ${state.customTimeUnit === "h" ? "selected" : ""}>h</option>
-          <option value="d" ${state.customTimeUnit === "d" ? "selected" : ""}>d</option>
-          <option value="w" ${state.customTimeUnit === "w" ? "selected" : ""}>w</option>
+          <option value="h" ${state.customTimeUnit === "h" ? "selected" : ""}>${esc(t("timeUnitHour"))}</option>
+          <option value="d" ${state.customTimeUnit === "d" ? "selected" : ""}>${esc(t("timeUnitDay"))}</option>
+          <option value="w" ${state.customTimeUnit === "w" ? "selected" : ""}>${esc(t("timeUnitWeek"))}</option>
         </select>
-        <button class="dropdown-custom-apply" type="button">${esc(t("timeApply"))}</button>
+        <button class="dropdown-custom-apply" type="button" aria-label="${esc(t("timeApply"))}" title="${esc(t("timeApply"))}">+</button>
       </div>`,
     onChange: (value) => { state.timeWindow = value; state.limit = PAGE; render(); },
     onCustomApply: () => {
       const input = $("#customTimeValue");
-      const value = input.valueAsNumber;
-      const valid = Number.isInteger(value) && value >= 1 && value <= 9999;
+      const rawValue = input.value.trim();
+      const value = Number(rawValue);
+      const valid = /^[0-9]{1,4}$/.test(rawValue) && value >= 1 && value <= 9999;
       input.setCustomValidity(valid ? "" : t("timeInvalid"));
       if (!input.reportValidity()) return;
       state.customTimeValue = String(value);
