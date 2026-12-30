@@ -104,6 +104,11 @@
   .dropdown-option:disabled:hover{background:transparent}
   .dropdown-option-label{display:flex;flex-direction:column;gap:2px}
   .dropdown-option-hint{color:var(--mut);font-size:11px;font-weight:400}
+  .dropdown-custom-row{display:flex;align-items:center;gap:7px;padding:9px 10px;border-top:1px solid var(--line);white-space:nowrap}
+  .dropdown-custom-row.selected{background:var(--panel2);color:var(--grn)}
+  .dropdown-custom-row input{width:58px;min-width:0;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 6px;text-align:center;direction:ltr}
+  .dropdown-custom-row select{min-width:54px;padding:6px 7px}
+  .dropdown-custom-apply{background:var(--acc);color:#04150a;border:0;border-radius:8px;padding:7px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px}
   .actions-group{display:flex;align-items:stretch;gap:8px;flex-wrap:nowrap;min-width:0;width:100%}
   .actions-group.end{margin-inline-start:0;justify-content:stretch}
@@ -178,7 +183,7 @@
     <div class="dropdown" id="protocolDropdown"></div>
     <div class="dropdown" id="countryDropdown"></div>
     <div class="dropdown" id="sourceDropdown"></div>
-    <div class="dropdown" id="sortDropdown"></div>
+    <div class="dropdown" id="timeDropdown"></div>
   </div>
   <div class="actions">
     <div class="actions-group">
@@ -224,6 +229,7 @@
 "use strict";
 const PAGE = 5;
 const $ = (s) => document.querySelector(s);
+const SUBSCRIPTION_API_BASE = "https://vpn-hub-six.vercel.app/";
 
 const I18N = {
   fa: { all:"همه", healthy:"سالم‌ها", stable:"پایدار", unstable:"ناپایدار", dead:"بی‌پاسخ", untested:"تست‌نشده",
@@ -244,8 +250,9 @@ const I18N = {
     refresh:"دریافت آخرین داده", refreshing:"در حال دریافت…", refreshDone:"داده‌ها بروزرسانی شدند",
     refreshFailed:"دریافت داده‌ها ناموفق بود", refreshWait:"چند ثانیه صبر کنید و دوباره تلاش کنید",
     noSubscription:"برای این دسته کانفیگی نیست", copyFiltered:"کپی کانفیگ‌های فیلترشده", downloadFiltered:"دانلود کانفیگ‌های فیلترشده با فرمت TXT",
-    sortBest:"بالاترین امتیاز", sortLatency:"کمترین تأخیر ابری",
-    sortNewest:"جدیدترین", sortLastTested:"تازه تست‌شده",
+    timeWindow:"بازهٔ زمانی", timeAll:"همهٔ زمان‌ها", timeLastDay:"۲۴ ساعت گذشته", timeLastWeek:"۷ روز گذشته",
+    timeLast:"آخرین", timeUnit:"واحد زمان", timeApply:"اعمال", timeInvalid:"عدد باید بین ۱ تا ۹۹۹۹ باشد",
+    timeLastCustom:(n,u)=>`آخرین ${n}${u}`,
     total:"کل کانفیگ‌ها", healthyStat:"سالم", deadStat:"بی‌پاسخ", untestedStat:"تست‌نشده",
     cloud:"تست ابری", copyOne:"کپی", view:"مشاهده",
  },
@@ -268,8 +275,9 @@ const I18N = {
     refresh:"Fetch latest data", refreshing:"Refreshing…", refreshDone:"Data refreshed",
     refreshFailed:"Could not refresh data", refreshWait:"Wait a few seconds before trying again",
     noSubscription:"No configs in this category", copyFiltered:"Copy filtered configs", downloadFiltered:"Download filtered configs as TXT",
-    sortBest:"Highest score", sortLatency:"Lowest cloud latency",
-    sortNewest:"Newest", sortLastTested:"Recently tested",
+    timeWindow:"Time window", timeAll:"All time", timeLastDay:"Last 24 hours", timeLastWeek:"Last 7 days",
+    timeLast:"Last", timeUnit:"Time unit", timeApply:"Apply", timeInvalid:"Enter a number from 1 to 9,999",
+    timeLastCustom:(n,u)=>`Last ${n}${u}`,
     total:"Total configs", healthyStat:"Healthy", deadStat:"Unreachable", untestedStat:"Untested",
     cloud:"cloud test", copyOne:"Copy", view:"View",
  }
@@ -296,7 +304,7 @@ const DEMO = {
 let DATA = null;          // {configs:[healthy], others:[...]}
 let ALL = [];             // merged
 let isDemo = false;
-const state = { statuses: ["healthy"], operator: "global", protocol: "all", country: "all", source: "all", sort: "best", limit: PAGE };
+const state = { statuses: ["healthy"], operator: "global", protocol: "all", country: "all", source: "all", sort: "best", timeWindow: "all", customTimeValue: "", customTimeUnit: "d", limit: PAGE };
 
 function ago(ts) {
   if (!ts) return t("never");
@@ -325,7 +333,7 @@ function subBase() {
 function categorySubscriptionUrl() {
   if (!filtered().length) return null;
   const status = state.statuses.length ? state.statuses.join(",") : "all";
-  if (state.operator === "global" && state.sort === "best" && state.statuses.length === 1 && state.source === "all") {
+  if (state.operator === "global" && state.sort === "best" && state.statuses.length === 1 && state.source === "all" && state.timeWindow === "all") {
     const key = [
       state.statuses[0],
       ...(state.protocol === "all" ? [] : [`protocol-${state.protocol}`]),
@@ -333,12 +341,13 @@ function categorySubscriptionUrl() {
     ].join("-").replace(/[^a-z0-9-]/g, "");
     return `${subBase()}sub/category/${key}.base64.txt`;
   }
-  const url = new URL("api/subscription", subBase());
+  const url = new URL("api/subscription", SUBSCRIPTION_API_BASE);
   url.searchParams.set("status", status);
   url.searchParams.set("operator", state.operator);
   url.searchParams.set("protocol", state.protocol);
   url.searchParams.set("country", state.country);
   url.searchParams.set("sort", state.sort);
+  url.searchParams.set("age", state.timeWindow);
   if (state.source !== "all") url.searchParams.set("source", state.source);
   return url.toString();
 }
@@ -363,18 +372,20 @@ function sourceLabel(channel) {
   return raw.replace(/^t\.me\//i, "@").slice(0, 40);
 }
 
-function renderDropdown(id, { value, options, onChange, triggerLabel = "" }) {
+function renderDropdown(id, { value, options, onChange, triggerLabel = "", selectedValue, selectedLabel, customContent = "", onCustomApply }) {
   const root = $(`#${id}`);
   const selected = options.find((option) => option.value === value) ?? options[0];
+  const activeValue = selectedValue === null ? null : selectedValue ?? selected.value;
+  const activeLabel = selectedLabel ?? selected.label;
   const menu = [
     `<div class="dropdown-options" role="listbox">${options.map((option) => `
-      <button class="dropdown-option" type="button" role="option" data-value="${esc(option.value)}" aria-selected="${option.value === selected.value}" ${option.disabled ? "disabled aria-disabled=\"true\"" : ""}>
+      <button class="dropdown-option" type="button" role="option" data-value="${esc(option.value)}" aria-selected="${option.value === activeValue}" ${option.disabled ? "disabled aria-disabled=\"true\"" : ""}>
         <span class="${option.hint ? "dropdown-option-label" : ""}">${option.label}${option.hint ? `<small class="dropdown-option-hint">${option.hint}</small>` : ""}</span>
-      </button>`).join("")}</div>`,
+      </button>`).join("")}</div>${customContent}`,
   ].join("");
   root.innerHTML = `
     <button class="dropdown-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
-      <span>${triggerLabel ? `${esc(triggerLabel)}: ` : ""}${selected.label}</span>
+      <span>${triggerLabel ? `${esc(triggerLabel)}: ` : ""}${activeLabel}</span>
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg>
     </button>
     <div class="dropdown-menu" hidden>${menu}</div>`;
@@ -399,6 +410,7 @@ function renderDropdown(id, { value, options, onChange, triggerLabel = "" }) {
       onChange(button.dataset.value);
     };
   });
+  if (onCustomApply) root.querySelector(".dropdown-custom-apply").onclick = onCustomApply;
 }
 
 async function copyText(text, msg) {
@@ -481,6 +493,14 @@ function configLink(c) {
 
 function filtered() {
   let rows = ALL.slice();
+  const maxAgeMs = ageWindowMs(state.timeWindow);
+  if (maxAgeMs !== null) {
+    const cutoff = Date.now() - maxAgeMs;
+    rows = rows.filter((c) => {
+      const lastSeenAt = Number(c.lastSeenAt ?? c.firstSeenAt);
+      return Number.isFinite(lastSeenAt) && lastSeenAt >= cutoff;
+    });
+  }
   if (state.statuses.length) rows = rows.filter((c) =>
     state.statuses.some((status) => status === "healthy" ? healthyFor(c) : statusFor(c) === status));
   if (state.protocol !== "all") rows = rows.filter((c) => c.protocol === state.protocol);
@@ -542,7 +562,7 @@ function renderRefreshMeta() {
 
 function renderSelects() {
   if (!DATA) {
-    for (const id of ["operatorDropdown", "protocolDropdown", "countryDropdown", "sourceDropdown", "sortDropdown"]) {
+    for (const id of ["operatorDropdown", "protocolDropdown", "countryDropdown", "sourceDropdown", "timeDropdown"]) {
       $(`#${id}`).innerHTML = '<span class="skeleton skeleton-trigger" aria-hidden="true"></span>';
     }
     return;
@@ -593,16 +613,75 @@ function renderSelects() {
     ],
     onChange: (value) => { state.source = value; state.limit = PAGE; render(); },
   });
-  renderDropdown("sortDropdown", {
-    value: state.sort,
+  const customWindow = !["all", "24h", "7d"].includes(state.timeWindow);
+  renderDropdown("timeDropdown", {
+    value: state.timeWindow,
+    selectedValue: customWindow ? null : state.timeWindow,
+    selectedLabel: customWindow
+      ? esc(T("timeLastCustom", state.customTimeValue, state.customTimeUnit))
+      : undefined,
+    triggerLabel: t("timeWindow"),
     options: [
-      { value: "best", label: t("sortBest") },
-      { value: "latency", label: t("sortLatency") },
-      { value: "newest", label: t("sortNewest") },
-      { value: "lastTested", label: t("sortLastTested") },
+      { value: "all", label: t("timeAll") },
+      { value: "24h", label: t("timeLastDay") },
+      { value: "7d", label: t("timeLastWeek") },
     ],
-    onChange: (value) => { state.sort = value; render(); },
+    customContent: `
+      <div class="dropdown-custom-row${customWindow ? " selected" : ""}" role="group">
+        <label for="customTimeValue">${esc(t("timeLast"))}</label>
+        <input id="customTimeValue" type="number" min="1" max="9999" step="1" placeholder="_" value="${esc(state.customTimeValue)}" aria-label="${esc(t("timeLast"))}">
+        <select id="customTimeUnit" aria-label="${esc(t("timeUnit"))}">
+          <option value="h" ${state.customTimeUnit === "h" ? "selected" : ""}>h</option>
+          <option value="d" ${state.customTimeUnit === "d" ? "selected" : ""}>d</option>
+          <option value="w" ${state.customTimeUnit === "w" ? "selected" : ""}>w</option>
+        </select>
+        <button class="dropdown-custom-apply" type="button">${esc(t("timeApply"))}</button>
+      </div>`,
+    onChange: (value) => { state.timeWindow = value; state.limit = PAGE; render(); },
+    onCustomApply: () => {
+      const input = $("#customTimeValue");
+      const value = input.valueAsNumber;
+      const valid = Number.isInteger(value) && value >= 1 && value <= 9999;
+      input.setCustomValidity(valid ? "" : t("timeInvalid"));
+      if (!input.reportValidity()) return;
+      state.customTimeValue = String(value);
+      state.customTimeUnit = $("#customTimeUnit").value;
+      state.timeWindow = `${value}${state.customTimeUnit}`;
+      state.limit = PAGE;
+      render();
+    },
   });
+  $("#customTimeValue").onkeydown = (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      $("#timeDropdown .dropdown-custom-apply").click();
+    }
+  };
+}
+
+const AGE_UNIT_MS = { h: 60 * 60 * 1000, d: 24 * 60 * 60 * 1000, w: 7 * 24 * 60 * 60 * 1000 };
+function ageWindowMs(value) {
+  if (value === "all") return null;
+  const match = /^([1-9]\d{0,3})([hdw])$/.exec(value);
+  return match ? Number(match[1]) * AGE_UNIT_MS[match[2]] : null;
+}
+
+let ageWindowTimer;
+function scheduleAgeWindowRefresh(rows) {
+  clearTimeout(ageWindowTimer);
+  const maxAgeMs = ageWindowMs(state.timeWindow);
+  if (maxAgeMs === null) return;
+  const now = Date.now();
+  let nextExpiry = Infinity;
+  for (const config of rows) {
+    const expiry = Number(config.lastSeenAt ?? config.firstSeenAt) + maxAgeMs;
+    if (Number.isFinite(expiry) && expiry > now && expiry < nextExpiry) nextExpiry = expiry;
+  }
+  if (!Number.isFinite(nextExpiry)) return;
+  ageWindowTimer = setTimeout(() => {
+    state.limit = PAGE;
+    render();
+  }, Math.max(1, Math.min(nextExpiry - now + 1, 2_147_483_647)));
 }
 
 function render() {
@@ -676,6 +755,7 @@ function render() {
   refreshButton.setAttribute("aria-label", t("refresh"));
   $("#footNote").textContent = "";
   $("#measurementNote").textContent = state.operator === "global" ? t("cloudNote") : t("operatorMeasuredHint");
+  scheduleAgeWindowRefresh(rows);
 }
 
 function applyLang() {
