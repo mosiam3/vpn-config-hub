@@ -183,6 +183,74 @@ test("dynamic subscription applies status, protocol, country, and search filters
   }
 });
 
+test("rolling age filters use last-seen timestamps and support hours, days, and weeks", () => {
+  const { filterConfigs } = subscriptionHandler;
+  const now = 10_000_000_000;
+  const data = {
+    configs: [
+      { link: "vless://hour-boundary", lastSeenAt: now - 60 * 60 * 1000 },
+      { link: "vless://old-hour", lastSeenAt: now - 60 * 60 * 1000 - 1 },
+      { link: "vless://day-boundary", lastSeenAt: now - 2 * 24 * 60 * 60 * 1000 },
+      { link: "vless://old-day", lastSeenAt: now - 2 * 24 * 60 * 60 * 1000 - 1 },
+      { link: "vless://week-boundary", lastSeenAt: now - 2 * 7 * 24 * 60 * 60 * 1000 },
+      { link: "vless://old-week", lastSeenAt: now - 2 * 7 * 24 * 60 * 60 * 1000 - 1 },
+    ],
+    others: [{ link: "vless://missing-date" }],
+  };
+
+  assert.deepEqual(filterConfigs(data, { age: "1h", now }).map(({ link }) => link), [
+    "vless://hour-boundary",
+  ]);
+  assert.deepEqual(filterConfigs(data, { age: "2d", now }).map(({ link }) => link), [
+    "vless://hour-boundary",
+    "vless://old-hour",
+    "vless://day-boundary",
+  ]);
+  assert.deepEqual(filterConfigs(data, { age: "2w", now }).map(({ link }) => link), [
+    "vless://hour-boundary",
+    "vless://old-hour",
+    "vless://day-boundary",
+    "vless://old-day",
+    "vless://week-boundary",
+  ]);
+  assert.equal(filterConfigs(data, { now }).length, 7, "All keeps configs without timestamps");
+});
+
+test("dynamic subscription applies rolling age filters and does not cache them", async () => {
+  const originalFetch = globalThis.fetch;
+  const now = Date.now();
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    configs: [
+      { link: "vless://recent", lastSeenAt: now - 30 * 60 * 1000 },
+      { link: "vless://expired", lastSeenAt: now - 25 * 60 * 60 * 1000 },
+    ],
+    others: [],
+  }));
+  const response = {
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    end(body) { this.body = body; },
+  };
+  try {
+    await subscriptionHandler({ method: "GET", url: "/api/subscription?status=all&age=24h" }, response);
+    assert.equal(response.statusCode, 200);
+    assert.equal(Buffer.from(response.body.trim(), "base64").toString(), "vless://recent");
+    assert.equal(response.headers["Cache-Control"], "no-store");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("dynamic subscription rejects invalid rolling age windows", async () => {
+  const response = {
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    end(body) { this.body = body; },
+  };
+  await subscriptionHandler({ method: "GET", url: "/api/subscription?age=0d" }, response);
+  assert.equal(response.statusCode, 400);
+});
+
 test("dynamic subscription includes any selected status", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response(JSON.stringify({

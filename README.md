@@ -5,7 +5,7 @@ Collects VPN configs (VLESS / VMess / Trojan / Shadowsocks) from Telegram channe
 **subscription link** for v2rayN / v2rayNG / Hiddify plus a simple dashboard.
 
 **Cost: $0. No credit card. No server of yours stays on.** All heavy work runs on free GitHub Actions
-runners; the subscription and dashboard are served as static files from GitHub.
+runners; GitHub Pages serves the dashboard and prebuilt feeds, while Vercel generates dynamic subscriptions.
 
 ```
 GitHub Actions (every 30m, public repo, free standard runners)
@@ -17,6 +17,7 @@ GitHub Actions (every 30m, public repo, free standard runners)
         │ writes: sub/mix.txt · sub/base64.txt · data.json · store.json
         ▼ runner/publish.sh force-pushes to the orphan `feeds` branch
 GitHub Pages (from the feeds branch) serves: dashboard (index.html) + data.json + /sub/*
+Vercel (`vpn-hub-six.vercel.app`) serves dynamic subscription filters
 Users: add the subscription URL once in their client → auto-update forever →
        Ctrl+R / "Test real delays" measures latency on *their own* ISP
 ```
@@ -48,9 +49,10 @@ Users: add the subscription URL once in their client → auto-update forever →
 
 The dashboard also publishes refreshed category feeds under `sub/category/`, filtered by status
 (including healthy, dead, and untested), protocol, and country (including combinations). The dashboard
-subscription URL uses prebuilt feeds for status/protocol/country selections, and a dynamic endpoint
-when search, a non-default sort, or the combined “All” view is active. Copy, TXT download, and Hiddify
-use the same current filters, search, and sort and include all matching configs, not just the visible page.
+subscription URL uses prebuilt feeds for Global views with one status and optional protocol/country
+filters; the dynamic endpoint handles combined statuses, operator/source filters, and rolling time windows.
+Copy, TXT download, and Hiddify use the current filters and include all matching configs, not just the
+visible page. Dynamic subscription URLs use `https://vpn-hub-six.vercel.app/api/subscription`.
 The dashboard's operator selector currently exposes the **Global** view, based on tests from outside Iran.
 ADSL, Irancell, and HamrahAval are shown as disabled until operator-specific internal testing is available;
 they do not yet have separate measurements. Operator views use each config's `operatorTests.<operator>`

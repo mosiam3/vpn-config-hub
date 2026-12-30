@@ -4,6 +4,14 @@ const DATA_URL = "https://raw.githubusercontent.com/mosiam3/vpn-config-hub/feeds
 const STATUSES = new Set(["all", "healthy", "stable", "unstable", "dead", "untested"]);
 const SORTS = new Set(["best", "latency", "newest", "lastTested"]);
 const OPERATORS = new Set(["global", "adsl", "irancell", "hamrah-aval"]);
+const AGE_UNITS = { h: 60 * 60 * 1000, d: 24 * 60 * 60 * 1000, w: 7 * 24 * 60 * 60 * 1000 };
+
+function ageWindowMs(age) {
+  if (age === "all") return null;
+  const match = /^([1-9]\d{0,3})([hdw])$/.exec(age);
+  if (!match) throw new RangeError("Invalid age window");
+  return Number(match[1]) * AGE_UNITS[match[2]];
+}
 
 function testFor(config, operator) {
   if (operator === "global") return config;
@@ -49,10 +57,15 @@ function operatorLink(config, operator) {
   return `${config.link.split("#")[0]}#${encodeURIComponent(label)}`;
 }
 
-function filterConfigs(data, { status = "all", protocol = "all", country = "all", sort = "best", q = "", operator = "global", source = "all" } = {}) {
+function filterConfigs(data, { status = "all", protocol = "all", country = "all", sort = "best", q = "", operator = "global", source = "all", age = "all", now = Date.now() } = {}) {
   const statuses = Array.isArray(status) ? status : String(status).split(",");
   const configs = [...(data.configs || []), ...(data.others || [])];
+  const maxAgeMs = ageWindowMs(age);
   const matches = configs.filter((config) => {
+    if (maxAgeMs !== null) {
+      const lastSeenAt = Number(config.lastSeenAt ?? config.firstSeenAt);
+      if (!Number.isFinite(lastSeenAt) || lastSeenAt < now - maxAgeMs) return false;
+    }
     const configStatus = statusFor(config, operator);
     const healthy = (configStatus === "stable" || configStatus === "unstable") &&
       String(testFor(config, operator).history || "").endsWith("1");
@@ -101,10 +114,12 @@ async function handler(req, res) {
   const q = (params.get("q") || "").trim().toLowerCase();
   const operator = (params.get("operator") || "global").toLowerCase();
   const source = (params.get("source") || "all").trim();
+  const age = (params.get("age") || "all").toLowerCase();
   if (!statuses.length || statuses.some((value) => !STATUSES.has(value)) ||
       (statuses.includes("all") && statuses.length !== 1) ||
       !OPERATORS.has(operator) || !/^[a-z0-9-]{1,20}$/.test(protocol) ||
-      !/^(all|[a-z0-9-]{1,8})$/.test(country) || !SORTS.has(sort) || q.length > 100 ||
+      !/^(all|[a-z0-9-]{1,8})$/.test(country) || !SORTS.has(sort) ||
+      (age !== "all" && !/^[1-9]\d{0,3}[hdw]$/.test(age)) || q.length > 100 ||
       (source !== "all" && source.length > 200)) {
     return writeError(res, 400, "Invalid subscription filters");
   }
@@ -116,11 +131,11 @@ async function handler(req, res) {
     if (!Array.isArray(data.configs) || !Array.isArray(data.others)) {
       throw new Error("Feed data has an invalid shape");
     }
-    const links = filterConfigs(data, { status, protocol, country, sort, q, operator, source })
+    const links = filterConfigs(data, { status, protocol, country, sort, q, operator, source, age })
       .map((config) => operatorLink(config, operator));
     const encoded = links.length ? `${Buffer.from(links.join("\n"), "utf8").toString("base64")}\n` : "";
     res.statusCode = 200;
-    res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
+    res.setHeader("Cache-Control", age === "all" ? "public, s-maxage=120, stale-while-revalidate=300" : "no-store");
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.setHeader("Access-Control-Allow-Origin", "*");
     return res.end(encoded);
