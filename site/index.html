@@ -298,6 +298,7 @@ const DEMO = {
   ],
   others: [
     { hash:"demo3", link:"ss://ZGVtby1kZW1v@fi.example.org:8388#Demo%20Helsinki", protocol:"ss", name:"Demo Helsinki", host:"fi.example.org", port:8388, network:"tcp", security:"none", sourceChannel:"@demo_channel", sourceUrl:"https://t.me/demo_channel/3", status:"dead", latencyMs:null, score:0, history:"10000", country:"FI", firstSeenAt:Date.now()-172800e3, lastSeenAt:Date.now()-86400e3, lastTestedAt:Date.now()-86400e3 },
+    { hash:"demo4", link:"vless://11111111-2222-3333-4444-555555555555@se.example.org:443?security=tls&type=grpc#Demo%20Untested", protocol:"vless", name:"Demo Untested", host:"se.example.org", port:443, network:"grpc", security:"tls", sourceChannel:"@demo_channel", sourceUrl:"https://t.me/demo_channel/4", status:"untested", latencyMs:null, score:0, history:"", country:"SE", firstSeenAt:Date.now()-3600e3, lastSeenAt:Date.now()-1800e3, lastTestedAt:null },
   ],
 };
 
@@ -491,7 +492,7 @@ function configLink(c) {
   return `${c.link.split("#")[0]}#${encodeURIComponent(label)}`;
 }
 
-function filtered() {
+function categoryFiltered() {
   let rows = ALL.slice();
   const maxAgeMs = ageWindowMs(state.timeWindow);
   if (maxAgeMs !== null) {
@@ -501,11 +502,16 @@ function filtered() {
       return Number.isFinite(lastSeenAt) && lastSeenAt >= cutoff;
     });
   }
-  if (state.statuses.length) rows = rows.filter((c) =>
-    state.statuses.some((status) => status === "healthy" ? healthyFor(c) : statusFor(c) === status));
   if (state.protocol !== "all") rows = rows.filter((c) => c.protocol === state.protocol);
   if (state.country !== "all") rows = rows.filter((c) => c.country === state.country);
   if (state.source !== "all") rows = rows.filter((c) => String(c.sourceChannel ?? "") === state.source);
+  return rows;
+}
+
+function filtered() {
+  let rows = categoryFiltered();
+  if (state.statuses.length) rows = rows.filter((c) =>
+    state.statuses.some((status) => status === "healthy" ? healthyFor(c) : statusFor(c) === status));
   const by = {
     best: (a, b) => scoreFor(b) - scoreFor(a) || (testFor(a).latencyMs ?? 1e9) - (testFor(b).latencyMs ?? 1e9),
     latency: (a, b) => (testFor(a).latencyMs ?? 1e9) - (testFor(b).latencyMs ?? 1e9) || scoreFor(b) - scoreFor(a),
@@ -521,6 +527,19 @@ function dots(history) {
 }
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
+function statusCounts(configs) {
+  const counts = { all: 0, healthy: 0, stable: 0, unstable: 0, dead: 0, untested: 0 };
+  for (const config of configs) {
+    counts.all += 1;
+    const status = statusFor(config);
+    if (status === "stable" || status === "unstable" || status === "dead" || status === "untested") {
+      counts[status] += 1;
+    }
+    if (healthyFor(config)) counts.healthy += 1;
+  }
+  return counts;
+}
+
 function renderStats() {
   if (!DATA) {
     $("#stats").innerHTML = Array.from({ length: 6 }, () => `
@@ -529,14 +548,14 @@ function renderStats() {
     $("#refreshMeta").innerHTML = '<span class="skeleton" style="width:190px;height:12px" aria-hidden="true"></span>';
     return;
   }
-  const c = DATA.counts || {};
+  const counts = statusCounts(categoryFiltered());
   const items = [
-    ["all", state.operator === "global" ? (c.total ?? ALL.length) : ALL.length, t("total")],
-    ["healthy", state.operator === "global" ? (c.healthy ?? ALL.filter(isHealthy).length) : ALL.filter(healthyFor).length, t("healthyStat")],
-    ["stable", state.operator === "global" ? (c.stable ?? 0) : ALL.filter((item) => statusFor(item) === "stable").length, t("stable")],
-    ["unstable", state.operator === "global" ? (c.unstable ?? 0) : ALL.filter((item) => statusFor(item) === "unstable").length, t("unstable")],
-    ["dead", state.operator === "global" ? (c.dead ?? 0) : ALL.filter((item) => statusFor(item) === "dead").length, t("deadStat")],
-    ["untested", state.operator === "global" ? (c.untested ?? 0) : ALL.filter((item) => statusFor(item) === "untested").length, t("untestedStat")],
+    ["all", counts.all, t("total")],
+    ["healthy", counts.healthy, t("healthyStat")],
+    ["stable", counts.stable, t("stable")],
+    ["unstable", counts.unstable, t("unstable")],
+    ["dead", counts.dead, t("deadStat")],
+    ["untested", counts.untested, t("untestedStat")],
   ];
   $("#stats").innerHTML = items.map(([status, count, label]) => {
     const selected = status === "all" ? state.statuses.length === 0 : state.statuses.includes(status);

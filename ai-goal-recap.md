@@ -16,6 +16,7 @@ Repository: `mosiam3/vpn-config-hub`.
 - The dashboard footer links to the custom Windows v2rayN download.
 - Recent dashboard updates on `main` and `feeds`: show at most five configurations initially with “See more”; make row actions responsive without horizontal overflow; remove search; center statistics and categories; replace unprofessional/AI-sounding Persian copy and remove unnecessary UX drafts.
 - The dashboard time-window control supports All, last 24 hours, last 7 days, and a custom rolling duration in hours/days/weeks. It filters by `lastSeenAt` and carries the duration into dynamic subscription URLs served at `https://vpn-hub-six.vercel.app/api/subscription`.
+- Status-tile counts recalculate for the active operator, protocol, country, source, and time window; they remain independent of which status tiles are selected.
 - The latest recorded Pages deployment succeeded; the current full Node test suite passes 50 tests, including rolling-age subscription coverage.
 - Live page: <https://mosiam3.github.io/vpn-config-hub/>.
 
