@@ -1,0 +1,1 @@
+trojan://UX82473651@45.135.228.80:443?security=tls&sni=faithful-lemming.otter826.click&fp=&type=tcp#%E2%98%86%20923ms%20TROJAN%20SG%20%5B%F0%9F%87%B8%F0%9F%87%AC%5Dt.me%2FConfigsHub

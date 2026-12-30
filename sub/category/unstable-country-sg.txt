@@ -1,1 +1,2 @@
 vmess://eyJhZGQiOiIxNzguODMuMTE0LjQ0IiwiYWlkIjowLCJob3N0IjoiIiwiaWQiOiI1YzA0MGYxZC00NWRiLTQzYmQtOGQ0Ni1lNDk1MGU0MzM3MzUiLCJuZXQiOiJ0Y3AiLCJwYXRoIjoiIiwicG9ydCI6IjEyNzAiLCJwcyI6IuKYhiA5MDhtcyBWTUVTUyBTRyBmaWxlbWJhZC00ODAiLCJzbmkiOiJ4bWZobHB5LmNvbSIsInRscyI6InRscyIsInR5cGUiOiJub25lIiwidiI6IjIifQ==
+trojan://UX82473651@45.135.228.80:443?security=tls&sni=faithful-lemming.otter826.click&fp=&type=tcp#%E2%98%86%20923ms%20TROJAN%20SG%20%5B%F0%9F%87%B8%F0%9F%87%AC%5Dt.me%2FConfigsHub
