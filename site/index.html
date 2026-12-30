@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VPN Config Hub — کانفیگ‌های سالم</title>
+<title>VPN Config Hub | کانفیگ‌های VPN</title>
 <style>
   :root{
     --bg:#0b1220; --panel:#111a2e; --panel2:#16223c; --line:#223158; --txt:#e6edf7; --mut:#8fa3c4;
@@ -156,7 +156,7 @@
   <div class="top">
     <div>
       <h1 data-i18n="title">VPN Config Hub</h1>
-      <div class="sub" data-i18n="subtitle">کانفیگ‌های جمع‌آوری‌شده از تلگرام، تست‌شده با Xray واقعی در دیتاسنتر — مرده‌ها و فیک‌ها حذف شده‌اند</div>
+      <div class="sub" data-i18n="subtitle">مجموعه‌ای از کانفیگ‌های VPN برای جست‌وجو و انتخاب آسان‌تر.</div>
     </div>
     <div class="top-actions">
       <span id="refreshMeta"></span>
@@ -166,7 +166,7 @@
     </div>
   </div>
   <div class="stats" id="stats"></div>
-  <div class="banner" id="demoBanner" data-i18n="demo">حالت نمایشی: data.json پیدا نشد و داده نمونه نشان داده می‌شود. این لینک‌ها واقعی نیستند.</div>
+  <div class="banner" id="demoBanner" data-i18n="demo">پیش‌نمایش آزمایشی: داده‌های نمونه نمایش داده می‌شوند و لینک‌ها قابل استفاده نیستند.</div>
 
   <div class="toolbar">
     <input type="search" id="q" placeholder="جستجو در نام، هاست، کشور، منبع…">
@@ -192,7 +192,7 @@
       <a class="btn" id="hiddifyBtn" style="text-decoration:none" data-i18n="addHiddify">افزودن به Hiddify</a>
     </div>
   </div>
-  <p class="note" id="measurementNote" data-i18n="cloudNote">تأخیر نمایش‌داده‌شده روی تست ابری (دیتاسنتر خارج از ایران) است: فقط مرده/فیک بودن را مشخص می‌کند و اتصال روی اپراتور شما را تضمین نمی‌کند. برای عدد واقعی اینترنت خودتان، سابسکریپشن را در v2rayN/v2rayNG ایمپورت کنید، «تست تأخیر واقعی» (در v2rayN کلید Ctrl+R) بزنید و بر اساس Delay مرتب کنید.</p>
+  <p class="note" id="measurementNote" data-i18n="cloudNote">تأخیر از سروری خارج از ایران اندازه‌گیری می‌شود و ممکن است با کیفیت اتصال شما متفاوت باشد. برای بررسی اتصال روی شبکهٔ خود، اشتراک را در v2rayN یا v2rayNG وارد و آزمون تأخیر را اجرا کنید.</p>
 </div></header>
 
 <main class="wrap">
@@ -201,12 +201,12 @@
   <div style="text-align:center;margin:18px 0"><button class="btn" id="moreBtn" style="display:none" data-i18n="more">نمایش بیشتر</button></div>
 
   <details class="help">
-    <summary data-i18n="helpTitle">چطور در کلاینت خودم استفاده کنم؟</summary>
+    <summary data-i18n="helpTitle">راهنمای افزودن اشتراک</summary>
     <ul>
-      <li><b>v2rayN (ویندوز):</b> <span data-i18n="h1">گروه سابسکریپشن ← تنظیمات گروه سابسکریپشن ← افزودن ← لینک ساب را پیست کن. بعد «آپدیت سابسکریپشن» و برای تست با اینترنت خودت Ctrl+R.</span></li>
-      <li><b>v2rayNG (اندروید):</b> <span data-i18n="h2">منو ← Subscriptions ← ‎+‎ ← لینک ساب را بگذار و Enable automatic update را روشن کن. بعد Test real delays.</span></li>
-      <li><b>Hiddify:</b> <span data-i18n="h3">دکمهٔ «افزودن به Hiddify» بالا، یا ‎Home → + → Add manually‎ و لینک ساب.</span></li>
-      <li><span data-i18n="h4">سابسکریپشن خودش هر چند ساعت از سرور آپدیت می‌شود؛ کافی است در کلاینت یک‌بار لینک را اضافه کنی و آپدیت خودکار را روشن نگه داری.</span></li>
+      <li><b>v2rayN (ویندوز):</b> <span data-i18n="h1">در تنظیمات گروه اشتراک، لینک را اضافه و اشتراک را به‌روزرسانی کنید. برای سنجش تأخیر روی شبکهٔ خود، Ctrl+R را بزنید.</span></li>
+      <li><b>v2rayNG (اندروید):</b> <span data-i18n="h2">از منو، Subscriptions را باز کنید، + را بزنید، لینک را وارد و Enable automatic update را فعال کنید. سپس Test real delays را اجرا کنید.</span></li>
+      <li><b>Hiddify:</b> <span data-i18n="h3">از دکمهٔ «افزودن به Hiddify» استفاده کنید یا در برنامه مسیر Home → + → Add manually را دنبال و لینک اشتراک را وارد کنید.</span></li>
+      <li><span data-i18n="h4">پس از افزودن لینک، به‌روزرسانی خودکار را در برنامه فعال نگه دارید تا فهرست کانفیگ‌ها به‌روز بماند.</span></li>
     </ul>
   </details>
   <p class="note" id="footNote"></p>
@@ -222,10 +222,17 @@ const PAGE = 5;
 const $ = (s) => document.querySelector(s);
 
 const I18N = {
-  fa: { all:"همه", healthy:"سالم‌ها", stable:"پایدار", unstable:"ناپایدار", dead:"مرده", untested:"تست‌نشده",
-    operator:"اپراتور", operatorGlobal:"Global", operatorGlobalHint:"بر اساس تست از خارج ایران", operatorAdsl:"تست داخلی به‌زودی",
-    operatorIrancell:"ایرانسل · تست داخلی به‌زودی", operatorHamrahAval:"همراه اول · تست داخلی به‌زودی",
-    operatorMeasuredHint:"وضعیت و تأخیر بر اساس تست‌های همین اپراتور است",
+  fa: { all:"همه", healthy:"سالم‌ها", stable:"پایدار", unstable:"ناپایدار", dead:"بی‌پاسخ", untested:"تست‌نشده",
+    subtitle:"مجموعه‌ای از کانفیگ‌های VPN برای جست‌وجو و انتخاب آسان‌تر.", demo:"پیش‌نمایش آزمایشی: داده‌های نمونه نمایش داده می‌شوند و لینک‌ها قابل استفاده نیستند.",
+    cloudNote:"تأخیر از سروری خارج از ایران اندازه‌گیری می‌شود و ممکن است با کیفیت اتصال شما متفاوت باشد. برای بررسی اتصال روی شبکهٔ خود، اشتراک را در v2rayN یا v2rayNG وارد و آزمون تأخیر را اجرا کنید.",
+    helpTitle:"راهنمای افزودن اشتراک",
+    h1:"در تنظیمات گروه اشتراک، لینک را اضافه و اشتراک را به‌روزرسانی کنید. برای سنجش تأخیر روی شبکهٔ خود، Ctrl+R را بزنید.",
+    h2:"از منو، Subscriptions را باز کنید، + را بزنید، لینک را وارد و Enable automatic update را فعال کنید. سپس Test real delays را اجرا کنید.",
+    h3:"از دکمهٔ «افزودن به Hiddify» استفاده کنید یا در برنامه مسیر Home → + → Add manually را دنبال و لینک اشتراک را وارد کنید.",
+    h4:"پس از افزودن لینک، به‌روزرسانی خودکار را در برنامه فعال نگه دارید تا فهرست کانفیگ‌ها به‌روز بماند.",
+    operator:"اپراتور", operatorGlobal:"Global", operatorGlobalHint:"بر اساس آزمون از خارج ایران", operatorAdsl:"داده‌ای برای این اپراتور موجود نیست",
+    operatorIrancell:"ایرانسل · داده‌ای موجود نیست", operatorHamrahAval:"همراه اول · داده‌ای موجود نیست",
+    operatorMeasuredHint:"وضعیت و تأخیر بر اساس آزمون‌های همین اپراتور نمایش داده می‌شود",
     protoAll:"همه پروتکل‌ها", countryAll:"همه کشورها", sourceAll:"همه منابع", copied:"کپی شد ✓", copiedN:(n)=>`${n} کانفیگ کپی شد ✓`,
     subCopied:"لینک سابسکریپشن کپی شد ✓", copySub:"کپی لینک ساب", source:"منبع", tested:"آخرین تست ابری", never:"هنوز تست نشده",
     agoMin:(n)=>`${n} دقیقه پیش`, agoHr:(n)=>`${n} ساعت پیش`, agoDay:(n)=>`${n} روز پیش`, agoNow:"همین الان",
@@ -233,15 +240,23 @@ const I18N = {
     refresh:"دریافت آخرین داده", refreshing:"در حال دریافت…", refreshDone:"داده‌ها بروزرسانی شدند",
     refreshFailed:"دریافت داده‌ها ناموفق بود", refreshWait:"چند ثانیه صبر کنید و دوباره تلاش کنید",
     noSubscription:"برای این دسته کانفیگی نیست", copyFiltered:"کپی کانفیگ‌های فیلترشده", downloadFiltered:"دانلود کانفیگ‌های فیلترشده با فرمت TXT",
-    searchCountries:"جستجوی کشور…", sortBest:"بهترین (امتیاز)", sortLatency:"کمترین تأخیر ابری",
+    searchCountries:"جستجوی کشور…", sortBest:"بالاترین امتیاز", sortLatency:"کمترین تأخیر ابری",
     sortNewest:"جدیدترین", sortLastTested:"تازه تست‌شده",
-    total:"کل کانفیگ‌ها", healthyStat:"سالم", deadStat:"مرده", untestedStat:"تست‌نشده",
+    total:"کل کانفیگ‌ها", healthyStat:"سالم", deadStat:"بی‌پاسخ", untestedStat:"تست‌نشده",
     cloud:"تست ابری", copyOne:"کپی", view:"مشاهده",
  },
-  en: { all:"All", healthy:"Healthy", stable:"Stable", unstable:"Unstable", dead:"Dead", untested:"Untested",
-    operator:"Operator", operatorGlobal:"Global", operatorGlobalHint:"Tests from outside Iran", operatorAdsl:"Internal tests coming soon",
-    operatorIrancell:"Irancell · internal tests coming soon", operatorHamrahAval:"HamrahAval · internal tests coming soon",
-    operatorMeasuredHint:"Status and latency use this operator’s own tests",
+  en: { all:"All", healthy:"Healthy", stable:"Stable", unstable:"Unstable", dead:"Unreachable", untested:"Untested",
+    subtitle:"Browse and compare VPN configurations in one place.",
+    demo:"Preview mode: sample data is shown, and the links cannot be used.",
+    cloudNote:"Latency is measured from a server outside Iran and may differ from your connection. To check performance on your own network, import the subscription into v2rayN or v2rayNG and run a latency test.",
+    helpTitle:"How to add a subscription",
+    h1:"In v2rayN, add the link in subscription group settings and update the subscription. Press Ctrl+R to test latency on your own network.",
+    h2:"In v2rayNG, open Subscriptions from the menu, tap +, enter the link, and enable automatic updates. Then run Test real delays.",
+    h3:"Use the Add to Hiddify button, or go to Home → + → Add manually in the app and enter the subscription link.",
+    h4:"After adding the link, keep automatic updates enabled in the app to keep the configuration list current.",
+    operator:"Operator", operatorGlobal:"Global", operatorGlobalHint:"Tests from outside Iran", operatorAdsl:"No test data available",
+    operatorIrancell:"Irancell · no test data available", operatorHamrahAval:"HamrahAval · no test data available",
+    operatorMeasuredHint:"Status and latency are based on tests for this operator",
     protoAll:"All protocols", countryAll:"All countries", copied:"Copied ✓", copiedN:(n)=>`${n} configs copied ✓`,
     subCopied:"Subscription URL copied ✓", copySub:"Copy subscription link", source:"Source", tested:"Last cloud test", never:"Not tested yet",
     agoMin:(n)=>`${n}m ago`, agoHr:(n)=>`${n}h ago`, agoDay:(n)=>`${n}d ago`, agoNow:"just now",
@@ -249,9 +264,9 @@ const I18N = {
     refresh:"Fetch latest data", refreshing:"Refreshing…", refreshDone:"Data refreshed",
     refreshFailed:"Could not refresh data", refreshWait:"Wait a few seconds before trying again",
     noSubscription:"No configs in this category", copyFiltered:"Copy filtered configs", downloadFiltered:"Download filtered configs as TXT",
-    searchCountries:"Search countries…", sortBest:"Best score", sortLatency:"Lowest cloud latency",
+    searchCountries:"Search countries…", sortBest:"Highest score", sortLatency:"Lowest cloud latency",
     sortNewest:"Newest", sortLastTested:"Recently tested",
-    total:"Total configs", healthyStat:"Healthy", deadStat:"Dead", untestedStat:"Untested",
+    total:"Total configs", healthyStat:"Healthy", deadStat:"Unreachable", untestedStat:"Untested",
     cloud:"cloud test", copyOne:"Copy", view:"View",
  }
 };
