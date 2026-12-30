@@ -3739,3 +3739,6 @@ trojan://e35026da-e985-49ca-b43b-276062a535a6@104.21.79.246:443?security=tls&sni
 trojan://87d1bfd4-574e-4c96-ad42-0426f27461ff@mfa.gov.ua:443?security=tls&sni=🔒#%C2%B7%20--%20TROJAN%20mfa.gov.ua
 trojan://f36f4495b4b26cc2fe346cfa23e05b1b@13.115.111.129:3901?sni=🔒#%C2%B7%20--%20TROJAN%2013.115.111.129
 trojan://YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm@lv.bloody-vpn.fun:443?type=grpc&security=tls&serviceName=reserve&sni=lv.bloody-vpn.fun&fp=chrome&alpn=h2#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://MiTIVPN@151.101.56.7:443?path=%2F---%40MiTiVPN---%40MiTiVPN%2F---%40MiTiVPN---%40MiTiVPN%2F---%40MiTiVPN---%40MiTiVPN%2FD-e2%40MiTiVPN---%40MiTiVPN%2F---%40MiTiVPN---%40MiTiVPN%2F---%40MiTiVPN---%40MiTiVPN&security=tls&alpn=http%2F1.1&insecure=0&host=mitivpn---ss--s---mitivpn-22e.global.ssl.fastly.net&fp=chrome&type=ws&allowInsecure=0&sni=ssl.fastly.com#%C2%B7%20--%20TROJAN%20%5B%F0%9F%87%AC%F0%9F%87%A7%5Dt.me%2FConfigsHub
+trojan://a8fce442-ae9a-4cc1-a0cc-20308ff0a0db@104.21.48.1:443?security=tls&sni=1g.890699.xyZ&type=ws&path=/lXENb74xF4ylXngZ&Host=1g.890699.xyZ#%C2%B7%20--%20TROJAN%20%F0%9F%8F%81RELAY-104.21.48.1-0954
+trojan://mitivpn@188.114.97.6:443?path=/ed=mitivpn&security=tls&alpn=http/1.1&host=sdasdfgv.global.ssl.fastly.top.mitivpn-a.site&fp=chrome&type=ws&sni=global.fastly.com.mitivpn-a.site#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
