@@ -3762,3 +3762,6 @@ trojan://mitivpn@188.114.97.6:443?path=/---@MiTiVPN---@MiTiVPN/---@MiTiVPN---@Mi
 trojan://02e79dc6-40ed-41f6-b810-1c59980da3fe@152.175.12.244:55619?allowInsecure=1&sni=www.biliimg.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://SvCfTrojanbcdd0a945ddc@104.21.13.111:443?security=tls&sni=proxy.csctvawtfagent.com&type=ws&path=/trojan-cf&host=proxy.csctvawtfagent.com#%C2%B7%20--%20TROJAN%20US
 trojan://SvCfTrojanbcdd0a945ddc@proxy.csctvawtfagent.com:443?security=tls&sni=proxy.csctvawtfagent.com&type=ws&host=proxy.csctvawtfagent.com&path=/trojan-cf&fp=android#%C2%B7%20--%20TROJAN%20US
+trojan://hgjkkjk66-vpnjantit.com@13.143.171.36:8443?allowInsecure=0&sni=be1.vpnjantit.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://xSYy8KOpEyOjgaNFCeC3a72DS6wBAcz90pDZRRSXnxquIFZlT5433ClYD38aeA@45.64.22.55:443?security=tls&sni=🔒#%C2%B7%20--%20TROJAN%2045.64.22.55
+trojan://SvCfTrojanbcdd0a945ddc@188.114.99.0:443?security=tls&type=ws&host=proxy.csctvawtfagent.com&path=/trojan-cf&sni=proxy.csctvawtfagent.com&alpn=http/1.1&fp=chrome&dialMode=Decoy222.auto.chatgpt.com#%C2%B7%20--%20TROJAN%20US
