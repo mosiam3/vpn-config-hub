@@ -3751,3 +3751,5 @@ trojan://0c075281-23c1-4e73-b52f-86e6991a537c@159.69.245.32:443?path=/pg/li8571-
 trojan://0c075281-23c1-4e73-b52f-86e6991a537c@91.228.155.198:443?host=a6lcn.d1pu.3vx.yg.250602.cc.cd&path=/pg/li8571-f86256e9bb5299f2&sni=a6lcn.d1pu.3vx.yg.250602.cc.cd&type=ws#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://0c075281-23c1-4e73-b52f-86e6991a537c@91.228.155.198:8443?host=62edj.njxo.xha.6a.10081.cc.cd&path=/pg/li8571-f86256e9bb5299f2&sni=62edj.njxo.xha.6a.10081.cc.cd&type=ws#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://1c4a6290-0462-11f2-8e88-1239d0255272@singapore.howdyvpn.com:443?type=tcp&security=tls&headerType=none&fp=chrome&insecure=1&allowInsecure=1#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://0c075281-23c1-4e73-b52f-86e6991a537c@159.69.245.32:443?host=gp3ws.wqky.2ap.ks.10081.cc.cd&path=/pg/li8571-f86256e9bb5299f2&sni=gp3ws.wqky.2ap.ks.10081.cc.cd&type=ws#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://UX82473651@45.135.228.80:443?security=tls&fp=chrome&sni=faithful-lemming.otter826.click#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
