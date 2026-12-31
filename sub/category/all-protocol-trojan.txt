@@ -3755,3 +3755,10 @@ trojan://0c075281-23c1-4e73-b52f-86e6991a537c@159.69.245.32:443?host=gp3ws.wqky.
 trojan://UX82473651@45.135.228.80:443?security=tls&fp=chrome&sni=faithful-lemming.otter826.click#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm@31.58.46.233:443?type=grpc&security=tls&serviceName=reserve&sni=lv.bloody-vpn.fun&fp=chrome&alpn=h2#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://5f9b5bfbf52c85aeddefdca3abc694b1@tyy129.magiclampcloud.com:59443?sni=tyy129.magiclampcloud.com&allowInsecure=1#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://5abea49277813a05e58f337a5afa1f31@ja304.magiclampcloud.cn:59443?sni=ja304.magiclampcloud.cn&type=tcp#%C2%B7%20--%20TROJAN%20%5B%F0%9F%87%A8%F0%9F%87%B3%5Dt.me%2FConfigsHub
+trojan://ec372a36-5e22-4901-84dc-a1b1f68bcb20@152.175.12.244:55619?allowInsecure=1&sni=www.biliimg.com#%F0%9F%9A%80%20%40letsgetvpn%20%7C%20%F0%9F%8C%8D%20RU%20%7C%20%F0%9F%86%94%2062988969%20%7C%20%E2%9A%A1%20147ms%20%7C%20%F0%9F%8C%9F%F0%9F%8C%9F%F0%9F%8C%9F%F0%9F%8C%9F%F0%9F%8C%9F
+trojan://0c075281-23c1-4e73-b52f-86e6991a537c@171.22.114.64:8443?host=k5acb.jtpy.bwj.8g.edush.ccwu.cc&path=/pg/li8571-f86256e9bb5299f2&sni=k5acb.jtpy.bwj.8g.edush.ccwu.cc&type=ws#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://mitivpn@188.114.97.6:443?path=/---@MiTiVPN---@MiTiVPN/---@MiTiVPN---@MiTiVPN/---@MiTiVPN---@MiTiVPN/--@MiTiVPN---@MiTiVPN/---@MiTiVPN---@MiTiVPN/---@MiTiVPN---@MiTiVPN&security=tls&alpn=http/1.1&insecure=0&host=d-e.mitivpn.in.net&fp=chrome&ech=cloudflare-ech.com+udp://78.157.42.100&type=ws&allowInsecure=0&sni=d-e.mitivpn.in.net#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://02e79dc6-40ed-41f6-b810-1c59980da3fe@152.175.12.244:55619?allowInsecure=1&sni=www.biliimg.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://SvCfTrojanbcdd0a945ddc@104.21.13.111:443?security=tls&sni=proxy.csctvawtfagent.com&type=ws&path=/trojan-cf&host=proxy.csctvawtfagent.com#%C2%B7%20--%20TROJAN%20US
+trojan://SvCfTrojanbcdd0a945ddc@proxy.csctvawtfagent.com:443?security=tls&sni=proxy.csctvawtfagent.com&type=ws&host=proxy.csctvawtfagent.com&path=/trojan-cf&fp=android#%C2%B7%20--%20TROJAN%20US
