@@ -1296,6 +1296,9 @@ trojan://blue2024@108.162.195.202:443?sni=🔒#%C2%B7%20--%20TROJAN%20108.162.19
 trojan://blue2024@172.64.201.25:443?allowInsecure=1&amp;sni=🔒#%C2%B7%20--%20TROJAN%20172.64.201.25
 trojan://blue2024@104.22.73.111:443?sni=🔒#%C2%B7%20--%20TROJAN%20104.22.73.111
 trojan://dc15d997-8b26-4294-870e-c90a5784dca4@naiu-jp.05vr9nyqg5.download:13011?security=tls&amp;sni=🔒#%C2%B7%20--%20TROJAN%20naiu-jp.05vr9nyqg5.download
+trojan://blue2024@104.24.59.48:443?allowInsecure=1&amp;sni=🔒#%C2%B7%20--%20TROJAN%20104.24.59.48
+trojan://5e2ce79c-170e-484a-8802-40584a1a3a12@naiu-us.05vr9nyqg5.download:13020?security=tls&amp;sni=🔒#%C2%B7%20--%20TROJAN%20naiu-us.05vr9nyqg5.download
+trojan://blue2024@162.159.14.2:443?sni=🔒#%C2%B7%20--%20TROJAN%20162.159.14.2
 trojan://ca71cf46-cebd-42f1-8c1f-42f60dac6246@217.217.222.230:20003?allowInsecure=0&sni=hk.catxstar.com#%C2%B7%20--%20TROJAN%20%F0%9F%87%A9%F0%9F%87%AA%20Germany%20021
 trojan://ca71cf46-cebd-42f1-8c1f-42f60dac6246@217.217.222.230:20003?allowInsecure=1&sni=217.217.222.230&type=tcp#%C2%B7%20--%20TROJAN%20%F0%9F%87%A9%F0%9F%87%AA%20Germany%20044
 trojan://ca71cf46-cebd-42f1-8c1f-42f60dac6246@217.217.222.230:20003?sni=hk.catxstar.com&type=tcp#%C2%B7%20--%20TROJAN%20%F0%9F%87%A9%F0%9F%87%AA%20Germany%20053
