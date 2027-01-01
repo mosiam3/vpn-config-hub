@@ -1,5 +1,3 @@
-vless://89b3cbba-e6ac-485a-9481-976a0415eab9@199.232.5.79:443?security=tls&amp;sni=🔒#%C2%B7%20--%20VLESS%20199.232.5.79
-vless://d03d8815-a06f-408f-a62f-6c84869b96a9@elegant-corporation.seotoolsforyou.co.uk:80?path=🔒#%C2%B7%20--%20VLESS%20elegant-corporation.seotoolsforyou.co.uk
 vless://bcdd0a94-5ddc-4c68-b947-0ba4a64ee4e8@www.canva.com:443?type=xhttp&security=tls&path=/vless-sv&sni=proxy.csctvawtfagent.com&fp=unsafe#%C2%B7%20--%20VLESS%20US
 vless://1f95dfa5-feea-4020-a33f-9e9398256643@85d7c15fb5b2.xorvia.ir:443?security=tls&type=tcp&sni=static.65.198.233.167.clients.your-server.de&fp=chrome&alpn=h2%2Chttp%2F1.1&flow=xtls-rprx-vision#%C2%B7%20--%20VLESS%20DE
 vless://bcdd0a94-5ddc-4c68-b947-0ba4a64ee4e8@172.67.155.224:443?type=xhttp&security=tls&fp=chrome&sni=proxy.csctvawtfagent.com&path=/vless-sv&host=proxy.csctvawtfagent.com&mode=auto#%C2%B7%20--%20VLESS%20US

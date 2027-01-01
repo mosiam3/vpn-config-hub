@@ -1,0 +1,3 @@
+vless://8ab86707-6dc1-43bc-8a90-39000f8ee7c0@16.106.48.199:2053?security=reality&pbk=IUwuvwwZB62A-Due0C3vUEWXNmZD1oizU4LjWBA_rkI&sid=855e3367&fp=chrome&sni=aws.amazon.com&flow=xtls-rprx-vision#%E2%98%86%20834ms%20VLESS%20HK%20HK
+vless://0088e858-5cc3-4647-92ff-70a33126d3f6@38.76.174.25:8443?flow=xtls-rprx-vision&security=reality&sni=www.microsoft.com&fp=firefox&pbk=uSdnua6CyhC3gNk-5I_LEfmPI-0s1tlvnS7b42qvawY&sid=4eaa4724f89b9d08#%E2%98%86%20893ms%20VLESS%20HK%20HK
+vless://1d0e8e53-6999-4752-ac21-c0c54ff5bc09@api24-normal-alisg.tiktokv.com:8443?encryption=none&fp=chrome&host=hktk.210z.dev&mode=auto&path=/tiktok&security=tls&sni=hktk.210z.dev&type=xhttp#%E2%98%86%201899ms%20VLESS%20HK%20CL
