@@ -1646,3 +1646,7 @@ trojan://01bb2e90-b0a3-8fea-2e5e-111cea1e3e7a@http.dev:443?path=/eyJqdW5rIjoiU1l
 trojan://d306137cdbd55eac0d79ca7d1e3904a4@tyy129.magiclampcloud.com:59443?sni=tyy129.magiclampcloud.com&type=tcp#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://zhs000666@104.17.187.57:443?sni=666-4sd.pages.dev&type=ws#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://ca71cf46-cebd-42f1-8c1f-42f60dac6246@157.254.38.210:20003?security=tls&sni=hk.catxstar.com&type=tcp&fp=chrome#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://06cf12a7fab279375e55e2f0cfdef381@ja304.magiclampcloud.cn:59443?type=tcp#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://0bb3b49a-7573-4d28-bf0c-d3f7777d8f9b@152.175.12.244:55619?allowInsecure=1&sni=www.biliimg.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://0c075281-23c1-4e73-b52f-86e6991a537c@178.105.105.182:8443?host=k5acb.jtpy.bwj.8g.edush.ccwu.cc&path=/pg/li8571-f86256e9bb5299f2&sni=k5acb.jtpy.bwj.8g.edush.ccwu.cc&type=ws#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://14bac0e43c849123ccb0fd0690f24316@tyy129.magiclampcloud.com:59443?security=tls&sni=tyy129.magiclampcloud.com&fp=&type=tcp#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
