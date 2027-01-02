@@ -1689,3 +1689,7 @@ trojan://mitivpn@deepseek.lifestyle:443?type=ws&security=tls&path=/45763/mitivpn
 trojan://mitivpn@www.cloods.online:443?type=ws&security=tls&path=/45763/mitivpn&host=www.cloods.online&sni=www.cloods.online&alpn=h3,h2,http/1.1&fp=chrome#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://hgjkkjk66-vpnjantit.com@13.143.171.36:8443?security=tls&sni=be1.vpnjantit.com&type=tcp#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://MiTiVPN@199.232.78.160:443?alpn=http%2F1.1&fp=chrome&host=mitivpn-mitivpn-mitivpn---mitivpn--mitivpn.global.ssl.fastly.net&path=%2F---%40MiTiVPN---%40MiTiVPN%2F---%40MiTiVPN---%40MiTiVPN%2F---%40MiTiVPN---%40MiTiVPN%2FNLSs---%40MiTiVPN---%40MiTiVPN%2F---%40MiTiVPN---%40MiTiVPN%2F---%40MiTiVPN---%40MiTiVPN&sni=ssl.fastly.com&type=ws#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://0ab6c98dae3b48e8b9c4a776b6c9c19a@169.197.140.171:443?security=tls&sni=cdn.discoverfreshgraduatejobsstartyourprofessionaljourney.com#%C2%B7%20--%20TROJAN%2013%40OpenSSTPVpn
+trojan://dc59711e-f5c9-4c4f-a5e7-502a0c785561@216.167.38.175:443?security=tls&sni=216-167-38-175.sslip.io#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://humanity@172.64.152.23:443?path=/assignment&security=tls&host=www.calmlunch.com&type=ws&sni=www.calmlunch.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://mitivpn@216.24.57.18:443?type=ws&security=tls&path=/31642/mitivpn&host=www.clouds.lifestyle&sni=www.clouds.lifestyle&alpn=h3,h2,http/1.1&fp=chrome&insecure=1&allowInsecure=1#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
