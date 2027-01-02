@@ -1693,3 +1693,4 @@ trojan://0ab6c98dae3b48e8b9c4a776b6c9c19a@169.197.140.171:443?security=tls&sni=c
 trojan://dc59711e-f5c9-4c4f-a5e7-502a0c785561@216.167.38.175:443?security=tls&sni=216-167-38-175.sslip.io#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://humanity@172.64.152.23:443?path=/assignment&security=tls&host=www.calmlunch.com&type=ws&sni=www.calmlunch.com#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
 trojan://mitivpn@216.24.57.18:443?type=ws&security=tls&path=/31642/mitivpn&host=www.clouds.lifestyle&sni=www.clouds.lifestyle&alpn=h3,h2,http/1.1&fp=chrome&insecure=1&allowInsecure=1#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
+trojan://a74c18e385d4df373ae7871c331cc88b@tyy129.magiclampcloud.com:59443?sni=tyy129.magiclampcloud.com&type=tcp#%C2%B7%20--%20TROJAN%20%F0%9F%9A%80
